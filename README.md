@@ -28,6 +28,16 @@ berjalan dalam **mode demo** dengan data persisten di `data/db.json`
 > mode demo, bukan bug. Perbaikan permanennya adalah migrasi data layer ke
 > Supabase (skema sudah siap di `supabase/schema.sql`).
 
+> **Sesi login bersifat stateless.** Cookie sesi membawa payload
+> `{ uid, exp }` yang ditandatangani HMAC-SHA256 (`lib/auth.ts`) — tidak ada
+> sesi yang disimpan di server/DB. Ini disengaja: di serverless, sesi
+> server-side di file `/tmp` tidak konsisten antar-instance (login berhasil
+> di satu instance, request berikutnya dilayani instance lain yang tidak
+> mengenal sesi itu → user terpental ke `/login`). Isi env
+> **`SESSION_SECRET`** dengan string acak yang panjang di produksi
+> (Vercel → Settings → Environment Variables); tanpa env itu dipakai
+> konstanta demo yang TIDAK aman untuk produksi.
+
 ## Fitur Auth & Branding (update)
 
 - **Logo & favicon** — logo resmi dua cincin pernikahan yang saling bertaut
