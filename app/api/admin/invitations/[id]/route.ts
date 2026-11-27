@@ -3,7 +3,8 @@ import { getCurrentUser } from "@/lib/auth";
 import { logActivity, readDB, writeDB } from "@/lib/store";
 
 // POST /api/admin/invitations/[id]
-// Body: { action: "suspend" | "activate" | "extend30" } — hanya admin.
+// Body: { action: "suspend" | "activate" | "extend30" | "publish" |
+//         "unpublish" | "delete" } — hanya admin.
 export async function POST(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -46,6 +47,20 @@ export async function POST(
       durationDays: 30,
       createdAt: now.toISOString(),
     });
+  } else if (body.action === "publish") {
+    inv.published = true;
+  } else if (body.action === "unpublish") {
+    inv.published = false;
+  } else if (body.action === "delete") {
+    const slug = inv.slug;
+    db.invitations = db.invitations.filter((i) => i.id !== inv.id);
+    db.rsvps = db.rsvps.filter((r) => r.invitationId !== inv.id);
+    db.guestbooks = db.guestbooks.filter((g) => g.invitationId !== inv.id);
+    db.extensions = db.extensions.filter((e) => e.invitationId !== inv.id);
+    logActivity(db, user.id, "delete", "invitations", inv.id,
+      `Admin menghapus undangan ${slug}`);
+    writeDB(db);
+    return NextResponse.json({ ok: true, deleted: true });
   } else {
     return NextResponse.json({ error: "Aksi tidak dikenal." }, { status: 400 });
   }

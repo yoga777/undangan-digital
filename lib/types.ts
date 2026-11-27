@@ -20,7 +20,8 @@ export interface User {
   phone: string;
   passwordHash: string; // scrypt: salt:hash (hex) — lihat lib/auth.ts
   role: Role;
-  status: "active" | "inactive";
+  // "suspended" = dinonaktifkan admin (tidak bisa login); "deleted" = soft-delete.
+  status: "active" | "inactive" | "suspended" | "deleted";
   emailVerified: boolean; // true untuk seed & akun Google; false sampai tautan verifikasi dibuka
   verifyToken: string | null;
   verifyTokenExpiresAt: string | null; // ISO; token berlaku 24 jam

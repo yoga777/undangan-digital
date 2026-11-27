@@ -138,9 +138,39 @@ saat pengujian lokal).
 | 10 | Edit terblokir setelah expired | ✅ API mengembalikan 403 (bukan hanya UI) |
 | 11 | Akses publik terblokir setelah expired | ✅ halaman “Tidak Tersedia” |
 | 12 | Perpanjangan masa aktif | ✅ aktif: ditambah dari expired_at lama; expired: dari waktu bayar; tercatat di `invitation_extensions` |
-| 13 | Admin mengelola user, template, transaksi, undangan | ✅ dashboard admin + suspend/aktifkan/+30 hari manual |
+| 13 | Admin mengelola user, template, transaksi, undangan | ✅ dashboard admin bersidebar + CRUD penuh (lihat bagian Dashboard Admin) |
 | 14 | User tidak bisa akses undangan user lain | ✅ 403/404 di halaman & API (anti-IDOR) |
 | 15 | Riwayat transaksi & perubahan masa aktif | ✅ tabel orders/payments + invitation_extensions + activity_logs |
+
+## Dashboard Admin (Sidebar + CRUD)
+
+Area admin berada di `/admin` dengan **layout sidebar sendiri** (desktop:
+sidebar kiri tetap; mobile: topbar + hamburger drawer) dan terpisah total
+dari navbar/footer situs publik maupun dashboard user. Guard role admin
+berlaku di `app/admin/layout.tsx` untuk semua halaman dan di helper
+`lib/admin.ts` (`requireAdmin()`) untuk semua API: belum login → 401,
+bukan admin → 403.
+
+Menu sidebar:
+
+| Menu | URL | Kemampuan |
+|------|-----|-----------|
+| Ringkasan | `/admin` | Statistik platform, transaksi & aktivitas terbaru |
+| Undangan | `/admin/invitations` | Semua undangan: cari/filter status, nonaktifkan, aktifkan, +30 hari, publish/tarik publikasi, hapus permanen |
+| Transaksi | `/admin/orders` | Filter status; verifikasi manual "Tandai Lunas" (memanggil `activateOrder()` yang sama seperti pembayaran sungguhan — idempoten), batalkan, refund |
+| Pengguna | `/admin/users` | Cari; edit nama/telepon/role/status; nonaktifkan/aktifkan; hapus (soft-delete; diblokir untuk diri sendiri, admin terakhir, dan user yang masih punya undangan) |
+| Template | `/admin/templates` | Tambah/edit template (kategori, deskripsi, thumbnail, fitur, warna, font); terbitkan/arsipkan; hapus hanya bila tidak dipakai undangan |
+| Paket | `/admin/packages` | CRUD paket (nama, durasi, harga, fitur, status); hapus hanya bila belum dipakai order — perubahan langsung berlaku di katalog & checkout |
+| Kategori | `/admin/categories` | CRUD kategori template; hapus diblokir bila masih dipakai template |
+| Log Aktivitas | `/admin/logs` | Tabel read-only `activity_logs` dengan pagination; semua aksi admin di atas tercatat di sini |
+
+Semua aksi yang mengubah data lewat UI admin wajib melewati **modal
+konfirmasi kustom** (bukan `window.confirm`/`alert`), dan setiap mutasi
+dicatat ke `activity_logs` oleh API route di bawah `/api/admin/**`.
+
+Catatan mode demo tetap berlaku: di Vercel, data demo tersimpan di
+`/tmp` per-instance sehingga bisa ter-reset saat cold start/redeploy —
+perbaikan permanennya adalah migrasi ke Supabase (lihat bagian Supabase).
 
 ## Struktur Penting
 

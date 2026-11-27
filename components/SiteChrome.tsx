@@ -17,6 +17,8 @@ export default function SiteChrome({
 }) {
   const pathname = usePathname();
   const isInvitation = pathname?.startsWith("/invitation/") ?? false;
+  // Area admin punya layout sidebar sendiri — chrome publik disembunyikan.
+  const isAdmin = pathname?.startsWith("/admin") ?? false;
 
   useEffect(() => {
     const root = document.documentElement;
@@ -31,7 +33,7 @@ export default function SiteChrome({
     }
   }, [isInvitation]);
 
-  if (isInvitation) return <>{children}</>;
+  if (isInvitation || isAdmin) return <>{children}</>;
   return (
     <>
       {navbar}
