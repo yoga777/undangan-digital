@@ -5,20 +5,26 @@
       "name": "Admin Platform",
       "email": "admin@demo.id",
       "phone": "081200000001",
-      "passwordHash": "9cb7ff68edc2b0245f9e39480849abb5:38e6aeabe054489c515ffee703e2d17ab7fdad57eb2556a13a3afe66e0968694c3c341a9017848d6cd7d38e3a0673df398f5ee9ad7fcf16e3800271a31fee368",
+      "passwordHash": "9c8d1870ef9bde4a5cc244a000d8f521:0dac1532a205e9a7babb3e7268d66ae8971843d86a769312a289940f656bc562cd10813954323aa543dddf50a326c5a88de20eebeeda7a858bbaa3b5c83471aa",
       "role": "admin",
       "status": "active",
-      "createdAt": "2026-11-27T03:19:44.884Z"
+      "emailVerified": true,
+      "verifyToken": null,
+      "verifyTokenExpiresAt": null,
+      "createdAt": "2026-11-27T04:11:17.614Z"
     },
     {
       "id": "user-demo",
       "name": "Andi Pratama",
       "email": "user@demo.id",
       "phone": "081200000002",
-      "passwordHash": "d1b573e28369da261392e4af0dac63bf:ef39971a35a1d609821f44a89e38284093614a9e52b8fc45c525909cae18539ee5455d9e09085485bc53fcfbb29c12e8a7c5406713d3fa51a55299b3d9810fcf",
+      "passwordHash": "6115511634c9cc90565d0c09b59df43e:7e583d07cbcd6484feb204081ea6a73a04b6f99c18311d89cdb6df9786a1d3825ff1423cfcd1d71fe611e2345d2f8f7ff43299622669d4dbb05df609fc925097",
       "role": "user",
       "status": "active",
-      "createdAt": "2026-11-27T03:19:44.884Z"
+      "emailVerified": true,
+      "verifyToken": null,
+      "verifyTokenExpiresAt": null,
+      "createdAt": "2026-11-27T04:11:17.614Z"
     }
   ],
   "sessions": [],
@@ -66,7 +72,7 @@
         "accentLabel": "Emas Klasik"
       },
       "status": "published",
-      "createdAt": "2026-11-27T03:19:44.884Z"
+      "createdAt": "2026-11-27T04:11:17.614Z"
     },
     {
       "id": "tpl-minimal-putih",
@@ -90,7 +96,7 @@
         "accentLabel": "Putih Bersih"
       },
       "status": "published",
-      "createdAt": "2026-11-27T03:19:44.884Z"
+      "createdAt": "2026-11-27T04:11:17.614Z"
     },
     {
       "id": "tpl-rustic-botanical",
@@ -115,7 +121,7 @@
         "accentLabel": "Sage Botanical"
       },
       "status": "published",
-      "createdAt": "2026-11-27T03:19:44.884Z"
+      "createdAt": "2026-11-27T04:11:17.614Z"
     }
   ],
   "packages": [
@@ -174,8 +180,8 @@
       "slug": "andi-sinta",
       "status": "active",
       "published": true,
-      "startedAt": "2026-11-27T03:19:44.884Z",
-      "expiredAt": "2027-03-27T03:19:44.884Z",
+      "startedAt": "2026-11-27T04:11:17.614Z",
+      "expiredAt": "2027-03-27T04:11:17.614Z",
       "content": {
         "groomName": "Andi Pratama, S.T.",
         "groomNickname": "Andi",
@@ -239,8 +245,8 @@
         "primaryColor": "#B08D57",
         "displayFont": "Playfair Display"
       },
-      "createdAt": "2026-11-27T03:19:44.884Z",
-      "updatedAt": "2026-11-27T03:19:44.884Z"
+      "createdAt": "2026-11-27T04:11:17.614Z",
+      "updatedAt": "2026-11-27T04:11:17.614Z"
     },
     {
       "id": "inv-demo-expired",
@@ -251,8 +257,8 @@
       "slug": "budi-rina",
       "status": "expired",
       "published": true,
-      "startedAt": "2026-08-19T03:19:44.884Z",
-      "expiredAt": "2026-11-17T03:19:44.884Z",
+      "startedAt": "2026-08-19T04:11:17.614Z",
+      "expiredAt": "2026-11-17T04:11:17.614Z",
       "content": {
         "groomName": "Budi Santoso",
         "groomNickname": "Budi",
@@ -316,8 +322,8 @@
         "primaryColor": "#4A4A48",
         "displayFont": "Cormorant Garamond"
       },
-      "createdAt": "2026-08-19T03:19:44.884Z",
-      "updatedAt": "2026-11-17T03:19:44.884Z"
+      "createdAt": "2026-08-19T04:11:17.614Z",
+      "updatedAt": "2026-11-17T04:11:17.614Z"
     }
   ],
   "rsvps": [
@@ -328,7 +334,7 @@
       "attendanceStatus": "hadir",
       "guestCount": 2,
       "message": "Selamat Andi & Sinta! Semoga lancar sampai hari H.",
-      "createdAt": "2026-11-27T03:19:44.884Z"
+      "createdAt": "2026-11-27T04:11:17.614Z"
     }
   ],
   "guestbooks": [
@@ -338,7 +344,7 @@
       "guestName": "Dewi Lestari",
       "message": "Barakallah! Semoga menjadi keluarga sakinah mawaddah warahmah.",
       "status": "visible",
-      "createdAt": "2026-11-27T03:19:44.884Z"
+      "createdAt": "2026-11-27T04:11:17.614Z"
     }
   ],
   "extensions": [],

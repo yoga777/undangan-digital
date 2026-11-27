@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Logo from "@/components/Logo";
 import Navbar from "@/components/Navbar";
 import "./globals.css";
 
@@ -6,6 +7,14 @@ export const metadata: Metadata = {
   title: "UndanganKita — Platform Undangan Pernikahan Digital",
   description:
     "Buat undangan pernikahan digital sendiri: pilih template, aktifkan paket, kustomisasi, dan bagikan ke tamu.",
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/logo.svg", type: "image/svg+xml" },
+    ],
+    shortcut: "/icon.svg",
+    apple: "/logo.svg",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -24,7 +33,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main>{children}</main>
         <footer className="border-t border-stone-200 bg-white mt-16">
           <div className="mx-auto max-w-6xl px-4 py-8 text-center text-sm text-stone-500">
-            <p className="font-display text-lg text-ink">UndanganKita</p>
+            <div className="flex justify-center">
+              <Logo size={26} textClassName="font-display text-lg text-ink" />
+            </div>
             <p className="mt-1">Platform undangan pernikahan digital — buat, kustomisasi, bagikan.</p>
             <p className="mt-3 text-xs">© {new Date().getFullYear()} UndanganKita. MVP Demo Fase 1+2.</p>
           </div>

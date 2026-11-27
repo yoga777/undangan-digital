@@ -11,6 +11,18 @@ export async function POST(req: Request) {
   if (!user || user.status !== "active" || !verifyPassword(password, user.passwordHash)) {
     return NextResponse.json({ error: "Email atau password salah." }, { status: 401 });
   }
+  // Penegakan verifikasi email di backend: akun yang belum memverifikasi
+  // email tidak boleh masuk (kecuali admin seed yang selalu terverifikasi).
+  if (!user.emailVerified) {
+    return NextResponse.json(
+      {
+        error: "Email belum diverifikasi. Buka tautan verifikasi yang kami kirim ke email kamu, atau kirim ulang tautannya.",
+        code: "EMAIL_NOT_VERIFIED",
+        email: user.email,
+      },
+      { status: 403 }
+    );
+  }
   await createSession(user.id);
   return NextResponse.json({
     ok: true,

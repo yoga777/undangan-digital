@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
+import Logo from "./Logo";
 import LogoutButton from "./LogoutButton";
 
 export const dynamic = "force-dynamic";
@@ -9,9 +10,7 @@ export default async function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-stone-200 bg-cream/95 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-        <Link href="/" className="font-display text-xl tracking-wide text-ink">
-          Undangan<span className="text-gold">Kita</span>
-        </Link>
+        <Logo />
         <nav className="flex items-center gap-2 text-sm sm:gap-4">
           <Link href="/#katalog" className="hidden text-stone-600 hover:text-ink sm:inline">
             Katalog

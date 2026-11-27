@@ -16,6 +16,9 @@ create table if not exists public.users (
   password text not null, -- hash (bcrypt/scrypt) — JANGAN plaintext
   role text not null default 'user' check (role in ('admin','user')),
   status text not null default 'active' check (status in ('active','inactive')),
+  email_verified boolean not null default false, -- true untuk akun Google & setelah klik tautan verifikasi
+  verify_token text,
+  verify_token_expires_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

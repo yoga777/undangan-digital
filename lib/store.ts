@@ -133,6 +133,9 @@ function seedDB(): DB {
         passwordHash: hashPassword("admin123"),
         role: "admin",
         status: "active",
+        emailVerified: true,
+        verifyToken: null,
+        verifyTokenExpiresAt: null,
         createdAt: iso(now),
       },
       {
@@ -143,6 +146,9 @@ function seedDB(): DB {
         passwordHash: hashPassword("user123"),
         role: "user",
         status: "active",
+        emailVerified: true,
+        verifyToken: null,
+        verifyTokenExpiresAt: null,
         createdAt: iso(now),
       },
     ],
@@ -322,7 +328,15 @@ export function readDB(): DB {
   try {
     if (fs.existsSync(DB_FILE)) {
       const raw = fs.readFileSync(DB_FILE, "utf-8");
-      globalThis.__weddingDB = JSON.parse(raw) as DB;
+      const parsed = JSON.parse(raw) as DB;
+      // Migrasi ringan: user lama (db.json sebelum fitur verifikasi email)
+      // dianggap sudah terverifikasi agar tidak terkunci.
+      for (const u of parsed.users ?? []) {
+        if (typeof u.emailVerified !== "boolean") u.emailVerified = true;
+        if (u.verifyToken === undefined) u.verifyToken = null;
+        if (u.verifyTokenExpiresAt === undefined) u.verifyTokenExpiresAt = null;
+      }
+      globalThis.__weddingDB = parsed;
       return globalThis.__weddingDB;
     }
   } catch {

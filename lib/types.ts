@@ -21,6 +21,9 @@ export interface User {
   passwordHash: string; // scrypt: salt:hash (hex) — lihat lib/auth.ts
   role: Role;
   status: "active" | "inactive";
+  emailVerified: boolean; // true untuk seed & akun Google; false sampai tautan verifikasi dibuka
+  verifyToken: string | null;
+  verifyTokenExpiresAt: string | null; // ISO; token berlaku 24 jam
   createdAt: string;
 }
 

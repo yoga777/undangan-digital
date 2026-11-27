@@ -28,6 +28,36 @@ berjalan dalam **mode demo** dengan data persisten di `data/db.json`
 > mode demo, bukan bug. Perbaikan permanennya adalah migrasi data layer ke
 > Supabase (skema sudah siap di `supabase/schema.sql`).
 
+## Fitur Auth & Branding (update)
+
+- **Logo & favicon** — logo resmi dua cincin pernikahan yang saling bertaut
+  (emas `#B08D57`, tanpa gradien) di `public/logo.svg`, dipakai sebagai
+  favicon lewat `app/icon.svg` + metadata `icons` di layout, dan tampil di
+  navbar, footer, halaman login/register, dan halaman verifikasi
+  (komponen `components/Logo.tsx`). Nama brand: **UndanganKita**.
+- **Login Google (OAuth 2.0)** — tombol “Masuk/Daftar dengan Google” di
+  halaman login & register. Alur asli di `app/api/auth/google` →
+  `app/api/auth/google/callback`: state nonce di cookie, tukar code ke
+  token, ambil userinfo, find-or-create user berdasarkan email (otomatis
+  terverifikasi, role user), lalu sesi yang sama seperti login password.
+  Tanpa `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`, tombol menampilkan
+  halaman pemberitahuan ramah “Login Google belum dikonfigurasi”.
+  Cara pasang kunci: Google Cloud Console → APIs & Services → Credentials →
+  Create Credentials → OAuth client ID (Web application) → Authorized
+  redirect URI: `{APP_URL}/api/auth/google/callback` → salin Client ID &
+  Secret ke `.env.local`. Nanti di mode Supabase, fitur ini setara dengan
+  mengaktifkan provider Google di Supabase Auth.
+- **Verifikasi email saat daftar** — registrasi membuat akun
+  `emailVerified=false` + token (berlaku 24 jam) dan menampilkan halaman
+  “Cek email kamu”. Login password untuk akun belum terverifikasi ditolak
+  di backend (`403 EMAIL_NOT_VERIFIED`) dengan opsi kirim ulang tautan.
+  Tautan dibuka lewat `/verify-email?token=...`. Pengiriman email ada di
+  `lib/mail.ts` (`sendVerificationEmail`): bila `RESEND_API_KEY` terisi,
+  email dikirim sungguhan via Resend; bila tidak, **mode demo** — tautan
+  ditampilkan di UI berlabel jelas dan dicatat di log server.
+- **Preview password** — semua field password (login & register) punya
+  tombol mata (lihat/sembunyikan kata sandi) di `components/PasswordInput.tsx`.
+
 ## Akun Demo (seed)
 
 | Role  | Email          | Password  |
@@ -73,6 +103,9 @@ MIDTRANS_SERVER_KEY=SB-Mid-server-...   # Midtrans Sandbox > Settings > Access K
 MIDTRANS_CLIENT_KEY=SB-Mid-client-...
 NEXT_PUBLIC_MIDTRANS_CLIENT_KEY=SB-Mid-client-...
 APP_URL=http://localhost:3000
+GOOGLE_CLIENT_ID=...                   # Google Cloud Console (OAuth client Web)
+GOOGLE_CLIENT_SECRET=...
+RESEND_API_KEY=...                      # opsional; tanpa ini verifikasi email mode demo
 ```
 
 Untuk webhook lokal, arahkan Notification URL Midtrans ke
@@ -83,7 +116,7 @@ saat pengujian lokal).
 
 | # | Kriteria | Status |
 |---|----------|--------|
-| 1 | Registrasi & login user | ✅ (password di-hash scrypt, sesi via cookie httpOnly) |
+| 1 | Registrasi & login user | ✅ (password di-hash scrypt, sesi via cookie httpOnly, verifikasi email wajib, login Google OAuth, preview password) |
 | 2 | Pilih template dari katalog (cari + filter kategori) | ✅ 3 template seed: Elegan Gold, Minimal Putih, Rustic Botanical |
 | 3 | Pilih paket durasi (30/90/180 hari) | ✅ Basic Rp49.000 · Standard Rp99.000 · Premium Rp149.000 |
 | 4 | Melakukan pembayaran | ✅ Midtrans Snap bila kunci ada; simulasi berlabel jelas bila tidak |
@@ -110,6 +143,8 @@ lib/
   midtrans.ts   # Snap + verifikasi signature webhook
   supabase.ts   # klien Supabase (aktif bila env terisi)
   auth.ts       # hashing scrypt + sesi cookie
+  mail.ts       # kirim email verifikasi (Resend bila ada kunci; mode demo bila tidak)
+public/logo.svg # logo cincin bertaut (juga app/icon.svg untuk favicon)
 supabase/schema.sql  # skema PostgreSQL lengkap (PRD §7) + catatan RLS
 data/db.json    # data demo persisten (dibuat otomatis, jangan di-commit)
 ```
