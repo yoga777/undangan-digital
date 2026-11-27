@@ -1,0 +1,35 @@
+import type { Metadata } from "next";
+import Navbar from "@/components/Navbar";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "UndanganKita — Platform Undangan Pernikahan Digital",
+  description:
+    "Buat undangan pernikahan digital sendiri: pilih template, aktifkan paket, kustomisasi, dan bagikan ke tamu.",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="id">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Great+Vibes&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="font-sans antialiased">
+        <Navbar />
+        <main>{children}</main>
+        <footer className="border-t border-stone-200 bg-white mt-16">
+          <div className="mx-auto max-w-6xl px-4 py-8 text-center text-sm text-stone-500">
+            <p className="font-display text-lg text-ink">UndanganKita</p>
+            <p className="mt-1">Platform undangan pernikahan digital — buat, kustomisasi, bagikan.</p>
+            <p className="mt-3 text-xs">© {new Date().getFullYear()} UndanganKita. MVP Demo Fase 1+2.</p>
+          </div>
+        </footer>
+      </body>
+    </html>
+  );
+}

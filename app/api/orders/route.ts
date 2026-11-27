@@ -1,0 +1,113 @@
+import { NextResponse } from "next/server";
+import { getCurrentUser, uid } from "@/lib/auth";
+import { createSnapTransaction, isMidtransConfigured } from "@/lib/midtrans";
+import { logActivity, readDB, writeDB } from "@/lib/store";
+import type { Order, Payment } from "@/lib/types";
+
+// POST /api/orders — buat order pembelian baru ATAU perpanjangan.
+// Body: { packageId, templateId? , invitationId? }
+export async function POST(req: Request) {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "Silakan login dulu." }, { status: 401 });
+
+  const body = await req.json().catch(() => ({}));
+  const packageId = String(body.packageId ?? "");
+  const templateId = body.templateId ? String(body.templateId) : null;
+  const invitationId = body.invitationId ? String(body.invitationId) : null;
+
+  const db = readDB();
+  const pkg = db.packages.find((p) => p.id === packageId && p.status === "active");
+  if (!pkg) return NextResponse.json({ error: "Paket tidak ditemukan / tidak aktif." }, { status: 400 });
+
+  let kind: "new" | "extension" = "new";
+  if (invitationId) {
+    const inv = db.invitations.find((i) => i.id === invitationId);
+    if (!inv) return NextResponse.json({ error: "Undangan tidak ditemukan." }, { status: 404 });
+    if (inv.userId !== user.id && user.role !== "admin") {
+      return NextResponse.json({ error: "Undangan ini bukan milik Anda." }, { status: 403 });
+    }
+    kind = "extension";
+  } else {
+    const tpl = db.templates.find((t) => t.id === templateId && t.status === "published");
+    if (!tpl) return NextResponse.json({ error: "Template tidak ditemukan." }, { status: 400 });
+  }
+
+  const now = new Date();
+  const orderNumber =
+    "INV-" + now.getFullYear() + String(now.getMonth() + 1).padStart(2, "0") +
+    String(now.getDate()).padStart(2, "0") + "-" + uid("").slice(0, 6).toUpperCase();
+  const itemId = uid("item-");
+  const order: Order = {
+    id: uid("ord-"),
+    userId: user.id,
+    orderNumber,
+    subtotal: pkg.price,
+    total: pkg.price,
+    status: "pending",
+    expiredAt: new Date(now.getTime() + 24 * 3600 * 1000).toISOString(), // invoice berlaku 24 jam
+    paidAt: null,
+    activatedAt: null,
+    createdAt: now.toISOString(),
+    items: [
+      {
+        id: itemId,
+        orderId: "",
+        templateId: kind === "new" ? templateId : null,
+        packageId: pkg.id,
+        price: pkg.price,
+        durationDays: pkg.durationDays,
+        kind,
+        invitationId: kind === "extension" ? invitationId : null,
+      },
+    ],
+  };
+  order.items[0].orderId = order.id;
+
+  const payment: Payment = {
+    id: uid("pay-"),
+    orderId: order.id,
+    paymentMethod: "",
+    paymentGateway: isMidtransConfigured() ? "midtrans" : "demo",
+    externalReference: null,
+    amount: pkg.price,
+    status: "pending",
+    paidAt: null,
+    paymentResponse: null,
+    createdAt: now.toISOString(),
+  };
+
+  // Bila Midtrans terkonfigurasi, buat transaksi Snap sungguhan (sandbox).
+  let snapRedirectUrl: string | null = null;
+  if (isMidtransConfigured()) {
+    try {
+      const snap = await createSnapTransaction({
+        orderId: order.orderNumber,
+        grossAmount: pkg.price,
+        customerName: user.name,
+        customerEmail: user.email,
+      });
+      payment.externalReference = snap.token;
+      payment.paymentResponse = { snap_token: snap.token };
+      snapRedirectUrl = snap.redirectUrl;
+    } catch (e) {
+      return NextResponse.json(
+        { error: "Gagal membuat transaksi Midtrans: " + (e as Error).message },
+        { status: 502 }
+      );
+    }
+  }
+
+  db.orders.unshift(order);
+  db.payments.unshift(payment);
+  logActivity(db, user.id, "create_order", "orders", order.id,
+    `Order ${orderNumber} (${kind}) total ${pkg.price}`);
+  writeDB(db);
+
+  return NextResponse.json({
+    ok: true,
+    orderId: order.id,
+    orderNumber,
+    snapRedirectUrl,
+    demoMode: !isMidtransConfigured(),
+  });
+}

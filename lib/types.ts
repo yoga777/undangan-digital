@@ -1,0 +1,225 @@
+export type Role = "admin" | "user";
+export type InvitationStatus =
+  | "pending_payment"
+  | "active"
+  | "expired"
+  | "suspended"
+  | "archived";
+export type OrderStatus =
+  | "pending"
+  | "paid"
+  | "failed"
+  | "expired"
+  | "refunded"
+  | "cancelled";
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  passwordHash: string; // scrypt: salt:hash (hex) — lihat lib/auth.ts
+  role: Role;
+  status: "active" | "inactive";
+  createdAt: string;
+}
+
+export interface Session {
+  token: string;
+  userId: string;
+  createdAt: string;
+}
+
+export interface TemplateCategory {
+  id: string;
+  name: string;
+  description: string;
+  status: "active" | "inactive";
+}
+
+export interface TemplateConfig {
+  primaryColor: string;
+  secondaryColor: string;
+  backgroundColor: string;
+  textColor: string;
+  displayFont: "Playfair Display" | "Cormorant Garamond" | "Great Vibes";
+  accentLabel: string;
+}
+
+export interface InvitationTemplate {
+  id: string;
+  categoryId: string;
+  name: string;
+  slug: string;
+  description: string;
+  thumbnail: string;
+  features: string[];
+  config: TemplateConfig;
+  status: "published" | "draft" | "archived";
+  createdAt: string;
+}
+
+export interface Package {
+  id: string;
+  name: string;
+  description: string;
+  durationDays: number;
+  price: number;
+  features: string[];
+  status: "active" | "inactive";
+}
+
+export interface OrderItem {
+  id: string;
+  orderId: string;
+  templateId: string | null;
+  packageId: string;
+  price: number;
+  durationDays: number;
+  kind: "new" | "extension";
+  invitationId: string | null; // untuk perpanjangan
+}
+
+export interface Order {
+  id: string;
+  userId: string;
+  orderNumber: string;
+  subtotal: number;
+  total: number;
+  status: OrderStatus;
+  expiredAt: string;
+  paidAt: string | null;
+  activatedAt: string | null; // penanda idempotensi aktivasi
+  createdAt: string;
+  items: OrderItem[];
+}
+
+export interface Payment {
+  id: string;
+  orderId: string;
+  paymentMethod: string;
+  paymentGateway: string; // "midtrans" | "demo"
+  externalReference: string | null; // Midtrans transaction_id / snap token
+  amount: number;
+  status: "pending" | "paid" | "failed" | "expired";
+  paidAt: string | null;
+  paymentResponse: unknown;
+  createdAt: string;
+}
+
+export interface LoveStoryItem {
+  title: string;
+  date: string;
+  text: string;
+}
+
+export interface BankAccount {
+  bank: string;
+  number: string;
+  holder: string;
+}
+
+export interface InvitationContent {
+  groomName: string;
+  groomNickname: string;
+  groomFather: string;
+  groomMother: string;
+  groomPhoto: string;
+  brideName: string;
+  brideNickname: string;
+  brideFather: string;
+  brideMother: string;
+  bridePhoto: string;
+  openingText: string;
+  akadDate: string; // ISO date
+  akadTime: string;
+  akadVenue: string;
+  akadAddress: string;
+  akadMapsUrl: string;
+  receptionDate: string;
+  receptionTime: string;
+  receptionVenue: string;
+  receptionAddress: string;
+  receptionMapsUrl: string;
+  loveStory: LoveStoryItem[];
+  gallery: string[];
+  musicUrl: string;
+  bankAccounts: BankAccount[];
+}
+
+export interface InvitationDesign {
+  primaryColor: string;
+  displayFont: TemplateConfig["displayFont"];
+}
+
+export interface Invitation {
+  id: string;
+  userId: string;
+  templateId: string;
+  orderItemId: string | null;
+  name: string;
+  slug: string;
+  status: InvitationStatus;
+  published: boolean;
+  startedAt: string | null;
+  expiredAt: string | null;
+  content: InvitationContent;
+  design: InvitationDesign;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Rsvp {
+  id: string;
+  invitationId: string;
+  guestName: string;
+  attendanceStatus: "hadir" | "tidak_hadir" | "ragu";
+  guestCount: number;
+  message: string;
+  createdAt: string;
+}
+
+export interface GuestbookEntry {
+  id: string;
+  invitationId: string;
+  guestName: string;
+  message: string;
+  status: "visible" | "hidden";
+  createdAt: string;
+}
+
+export interface InvitationExtension {
+  id: string;
+  invitationId: string;
+  orderId: string;
+  previousExpiredAt: string | null;
+  newExpiredAt: string;
+  durationDays: number;
+  createdAt: string;
+}
+
+export interface ActivityLog {
+  id: string;
+  userId: string | null;
+  action: string;
+  module: string;
+  referenceId: string | null;
+  description: string;
+  createdAt: string;
+}
+
+export interface DB {
+  users: User[];
+  sessions: Session[];
+  categories: TemplateCategory[];
+  templates: InvitationTemplate[];
+  packages: Package[];
+  orders: Order[];
+  payments: Payment[];
+  invitations: Invitation[];
+  rsvps: Rsvp[];
+  guestbooks: GuestbookEntry[];
+  extensions: InvitationExtension[];
+  activityLogs: ActivityLog[];
+  settings: Record<string, string>;
+}

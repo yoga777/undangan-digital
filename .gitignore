@@ -1,0 +1,10 @@
+node_modules
+.next
+out
+.env*.local
+.env
+data/*.json
+!data/db.json
+*.log
+.DS_Store
+.vercel
