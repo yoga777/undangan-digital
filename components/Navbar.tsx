@@ -2,20 +2,21 @@ import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
 import Logo from "./Logo";
 import LogoutButton from "./LogoutButton";
+import ThemeToggle from "./ThemeToggle";
 
 export const dynamic = "force-dynamic";
 
 export default async function Navbar() {
   const user = await getCurrentUser();
   return (
-    <header className="sticky top-0 z-40 border-b border-stone-200 bg-cream/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-stone-200 bg-cream/95 backdrop-blur dark:border-slate-700 dark:bg-slate-900/95">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
         <Logo />
         <nav className="flex items-center gap-2 text-sm sm:gap-4">
-          <Link href="/#katalog" className="hidden text-stone-600 hover:text-ink sm:inline">
+          <Link href="/#katalog" className="hidden text-stone-600 hover:text-ink dark:text-slate-300 dark:hover:text-white sm:inline">
             Katalog
           </Link>
-          <Link href="/#paket" className="hidden text-stone-600 hover:text-ink sm:inline">
+          <Link href="/#paket" className="hidden text-stone-600 hover:text-ink dark:text-slate-300 dark:hover:text-white sm:inline">
             Paket
           </Link>
           {user ? (
@@ -38,7 +39,7 @@ export default async function Navbar() {
             </>
           ) : (
             <>
-              <Link href="/login" className="px-2 py-1.5 text-stone-600 hover:text-ink">
+              <Link href="/login" className="px-2 py-1.5 text-stone-600 hover:text-ink dark:text-slate-300 dark:hover:text-white">
                 Masuk
               </Link>
               <Link
@@ -49,6 +50,7 @@ export default async function Navbar() {
               </Link>
             </>
           )}
+          <ThemeToggle />
         </nav>
       </div>
     </header>

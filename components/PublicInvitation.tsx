@@ -48,10 +48,10 @@ export default function PublicInvitation({
   );
 
   return (
-    <div style={{ backgroundColor: bg, color: template.config.textColor }} className="min-h-screen">
+    <div style={{ backgroundColor: bg, color: template.config.textColor }} className="template-surface min-h-screen">
       {/* ---------- COVER ---------- */}
       {!opened ? (
-        <div className="flex min-h-[92vh] flex-col items-center justify-center px-6 text-center">
+        <div className="flex min-h-[100dvh] flex-col items-center justify-center px-6 py-10 text-center">
           <p className="text-xs uppercase tracking-[0.3em] text-stone-500">Undangan Pernikahan</p>
           <h1 className="mt-6 text-5xl leading-tight sm:text-6xl" style={{ fontFamily, color: primary }}>
             {coupleTitle}

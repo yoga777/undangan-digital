@@ -1,6 +1,7 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
+  darkMode: "class",
   content: [
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -14,9 +15,9 @@ const config: Config = {
         script: ["var(--font-greatvibes)", "cursive"],
       },
       colors: {
-        cream: "#FAF7F2",
+        cream: "#F7F9FC",
         ink: "#2B2622",
-        gold: "#B08D57",
+        gold: "#2563EB",
         sage: "#7D8C74",
       },
     },

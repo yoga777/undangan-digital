@@ -14,7 +14,7 @@ html {
 }
 
 body {
-  background-color: #faf7f2;
+  background-color: #f7f9fc;
   color: #2b2622;
 }
 
@@ -26,6 +26,51 @@ textarea {
 input:focus,
 select:focus,
 textarea:focus {
-  border-color: #b08d57 !important;
-  box-shadow: 0 0 0 3px rgba(176, 141, 87, 0.18);
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
 }
+
+/* ===== Dark mode (kelas .dark di <html>, pilihan user tersimpan) ===== */
+.dark body {
+  background-color: #0b1220;
+  color: #e2e8f0;
+}
+.dark .bg-white { background-color: #111c30; }
+.dark .bg-stone-50 { background-color: #0f1a2e; }
+.dark .bg-stone-100 { background-color: #1e293b; }
+.dark .bg-stone-200 { background-color: #334155; }
+.dark .border-stone-200 { border-color: #263449; }
+.dark .border-stone-300 { border-color: #334155; }
+.dark .text-stone-400 { color: #7c8da6; }
+.dark .text-stone-500 { color: #94a3b8; }
+.dark .text-stone-600 { color: #cbd5e1; }
+.dark .text-stone-700 { color: #e2e8f0; }
+.dark .text-ink { color: #f1f5f9; }
+.dark .text-gold { color: #60a5fa; }
+.dark .border-gold { border-color: #60a5fa; }
+.dark .bg-amber-50 { background-color: #2a2118; }
+.dark .border-amber-300 { border-color: #92600f; }
+.dark .text-amber-800 { color: #fcd34d; }
+.dark input,
+.dark select,
+.dark textarea {
+  background-color: #0f1a2e;
+  color: #e2e8f0;
+  border-color: #334155;
+}
+/* Permukaan template undangan selalu tampil sesuai warna templatenya */
+.dark .template-surface .bg-white { background-color: #ffffff; }
+.dark .template-surface .bg-white\/80 { background-color: rgba(255, 255, 255, 0.8); }
+.dark .template-surface .text-stone-400 { color: #a8a29e; }
+.dark .template-surface .text-stone-500 { color: #78716c; }
+.dark .template-surface .text-stone-600 { color: #57534e; }
+.dark .template-surface .border-stone-200 { border-color: #e7e5e4; }
+.dark .template-surface .border-stone-300 { border-color: #d6d3d1; }
+.dark .template-surface input,
+.dark .template-surface select,
+.dark .template-surface textarea {
+  background-color: #ffffff;
+  color: #2b2622;
+  border-color: #d6d3d1;
+}
+.dark .bg-cream { background-color: #0d1626; }

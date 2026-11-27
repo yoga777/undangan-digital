@@ -15,7 +15,7 @@ export default function HomePage() {
     <div>
       {/* HERO */}
       <section className="bg-cream">
-        <div className="mx-auto max-w-6xl px-4 py-16 text-center sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 py-10 text-center sm:py-20">
           <p className="text-xs uppercase tracking-[0.3em] text-gold">Undangan Pernikahan Digital</p>
           <h1 className="mx-auto mt-4 max-w-2xl font-display text-4xl leading-tight sm:text-5xl">
             Buat Undangan Pernikahan Digitalmu Sendiri
@@ -24,11 +24,11 @@ export default function HomePage() {
             Pilih template, aktifkan paket, kustomisasi konten & desain, lalu bagikan link
             undangan ke tamu — tanpa perlu keahlian desain atau programming.
           </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <a href="#katalog" className="rounded-full bg-gold px-6 py-3 text-sm font-semibold text-white hover:opacity-90">
+          <div className="mx-auto mt-8 flex max-w-md flex-col justify-center gap-3 sm:max-w-none sm:flex-row sm:flex-wrap">
+            <a href="#katalog" className="rounded-full bg-gold px-6 py-3 text-center text-sm font-semibold text-white hover:opacity-90">
               Lihat Katalog Template
             </a>
-            <Link href="/invitation/andi-sinta" className="rounded-full border border-ink px-6 py-3 text-sm font-medium hover:bg-white">
+            <Link href="/invitation/andi-sinta" className="rounded-full border border-ink px-6 py-3 text-center text-sm font-medium hover:bg-white dark:hover:bg-slate-800">
               Lihat Contoh Undangan
             </Link>
           </div>
@@ -42,7 +42,7 @@ export default function HomePage() {
       </section>
 
       {/* KATALOG */}
-      <section id="katalog" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-14">
+      <section id="katalog" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-10 sm:py-14">
         <h2 className="font-display text-3xl">Katalog Template</h2>
         <p className="mb-8 mt-1 text-stone-500">Pilih desain yang paling menggambarkan hari bahagiamu.</p>
         <CatalogClient templates={templates} categories={db.categories} minPrice={minPrice} />
@@ -50,7 +50,7 @@ export default function HomePage() {
 
       {/* PAKET */}
       <section id="paket" className="border-t border-stone-200 bg-white">
-        <div className="mx-auto max-w-6xl scroll-mt-20 px-4 py-14">
+        <div className="mx-auto max-w-6xl scroll-mt-20 px-4 py-10 sm:py-14">
           <h2 className="text-center font-display text-3xl">Paket & Harga</h2>
           <p className="mb-10 mt-1 text-center text-stone-500">
             Masa aktif dihitung sejak pembayaran berhasil — bukan sejak pemesanan.
@@ -74,7 +74,7 @@ export default function HomePage() {
       </section>
 
       {/* CARA KERJA */}
-      <section className="mx-auto max-w-6xl px-4 py-14">
+      <section className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
         <h2 className="text-center font-display text-3xl">Cara Kerja</h2>
         <div className="mt-10 grid gap-6 text-center sm:grid-cols-2 lg:grid-cols-4">
           {[
