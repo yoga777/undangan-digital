@@ -106,7 +106,7 @@ export default async function TemplatePreviewPage({
             ))}
           </ul>
           <div className="mt-5 flex flex-wrap items-start gap-3">
-            <DraftButton templateId={template.id} label="Coba Gratis dengan Tema Ini" className="px-6 py-3" />
+            <DraftButton templateId={template.id} label="Coba Gratis dengan Tema Ini" className="px-6 py-3" groomName={pria} brideName={wanita} />
             <Link
               href={`/checkout?template=${template.id}`}
               className="inline-block rounded-full border border-gold px-6 py-3 text-sm font-semibold text-gold hover:bg-amber-50"
@@ -116,7 +116,8 @@ export default async function TemplatePreviewPage({
           </div>
           <p className="mt-3 text-xs text-stone-400">
             Coba gratis: buat draft undangan dari tema ini, isi data & lihat hasilnya
-            dulu — bayar hanya saat mengaktifkan. Di bawah ini adalah preview langsung
+            dulu — bayar hanya saat mengaktifkan. Nama yang kamu pasang di bawah
+            langsung terpakai di draft tersebut. Di bawah ini adalah preview langsung
             template{pria || wanita ? " dengan nama kalian" : " dengan data contoh"}.
           </p>
           <form method="get" className="mt-5 flex flex-col gap-2 rounded-2xl border border-stone-200 bg-cream p-4 sm:flex-row sm:items-end">

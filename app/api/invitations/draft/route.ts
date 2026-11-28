@@ -7,13 +7,17 @@ import type { Invitation } from "@/lib/types";
 // template mana pun (coba dulu, bayar belakangan). Draft dapat diedit penuh
 // dan di-preview pemiliknya, tetapi halaman publiknya terkunci sampai draft
 // diaktifkan lewat checkout + pembayaran (lihat lib/activate.ts kind
-// "activation"). Body: { templateId }
+// "activation"). Body: { templateId, groomName?, brideName? } — nama dari
+// panel "Pasang Nama Kalian" di katalog/detail template langsung terpakai
+// sebagai nama mempelai di draft, bukan hanya untuk preview.
 export async function POST(req: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Silakan login dulu." }, { status: 401 });
 
   const body = await req.json().catch(() => ({}));
   const templateId = String(body.templateId ?? "");
+  const groomName = String(body.groomName ?? "").trim().slice(0, 60);
+  const brideName = String(body.brideName ?? "").trim().slice(0, 60);
   const db = await readDB();
   const template = db.templates.find((t) => t.id === templateId && t.status === "published");
   if (!template) {
@@ -27,12 +31,25 @@ export async function POST(req: Request) {
     slug = slugify(`undangan-${baseName}`) + "-" + uid("").slice(0, 5);
   }
 
+  const content = emptyInvitationContent();
+  if (groomName) {
+    content.groomName = groomName;
+    content.groomNickname = groomName.split(" ")[0];
+  }
+  if (brideName) {
+    content.brideName = brideName;
+    content.brideNickname = brideName.split(" ")[0];
+  }
+
   const inv: Invitation = {
     id: uid("inv-"),
     userId: user.id,
     templateId: template.id,
     orderItemId: null,
-    name: `Undangan ${user.name}`.trim(),
+    name:
+      groomName && brideName
+        ? `Undangan ${content.groomNickname} & ${content.brideNickname}`
+        : `Undangan ${user.name}`.trim(),
     slug,
     status: "draft",
     published: false,
@@ -42,7 +59,7 @@ export async function POST(req: Request) {
     thankYouEnabled: false,
     thankYouMessage: "",
     thankYouPhoto: "",
-    content: emptyInvitationContent(),
+    content,
     design: {
       primaryColor: template.config.primaryColor,
       displayFont: template.config.displayFont,

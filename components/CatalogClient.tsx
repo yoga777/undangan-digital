@@ -43,7 +43,7 @@ export default function CatalogClient({
       <div className="mb-6 rounded-2xl border border-stone-200 bg-cream p-4">
         <p className="text-sm font-semibold">Pasang Nama Kalian</p>
         <p className="mt-0.5 text-xs text-stone-500">
-          Tulis nama kalian, lalu ketuk Preview pada tema mana pun — contoh undangannya tampil dengan nama kalian.
+          Tulis nama kalian: nama ini tampil di Preview tema, dan langsung terpakai sebagai nama mempelai di undanganmu saat menekan Coba Gratis.
         </p>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           <input
@@ -110,7 +110,7 @@ export default function CatalogClient({
                 <Link href={`/templates/${t.slug}${nameQuery}`} className="flex-1 rounded-full border border-ink px-4 py-2 text-center text-sm font-medium hover:bg-stone-50">
                   Preview
                 </Link>
-                <DraftButton templateId={t.id} wide />
+                <DraftButton templateId={t.id} wide groomName={pria} brideName={wanita} />
               </div>
               <Link href={`/checkout?template=${t.id}`} className="mt-2 block text-center text-xs font-medium text-stone-500 underline hover:text-ink">
                 atau langsung beli paket

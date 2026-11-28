@@ -10,11 +10,15 @@ export default function DraftButton({
   className = "",
   label = "Coba Gratis",
   wide = false,
+  groomName = "",
+  brideName = "",
 }: {
   templateId: string;
   className?: string;
   label?: string;
   wide?: boolean;
+  groomName?: string;
+  brideName?: string;
 }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -26,7 +30,11 @@ export default function DraftButton({
     const res = await fetch("/api/invitations/draft", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ templateId }),
+      body: JSON.stringify({
+        templateId,
+        ...(groomName.trim() ? { groomName: groomName.trim() } : {}),
+        ...(brideName.trim() ? { brideName: brideName.trim() } : {}),
+      }),
     });
     const data = await res.json().catch(() => ({}));
     setLoading(false);
