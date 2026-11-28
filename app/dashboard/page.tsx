@@ -108,6 +108,9 @@ export default async function DashboardPage() {
                 <Link href={`/dashboard/invitations/${inv.id}/preview`} className="rounded-full border border-stone-300 px-4 py-2 text-sm font-medium hover:bg-stone-50">
                   Preview
                 </Link>
+                <Link href={`/dashboard/invitations/${inv.id}/tamu`} className="rounded-full border border-stone-300 px-4 py-2 text-sm font-medium hover:bg-stone-50">
+                  Tamu & Check-in
+                </Link>
                 {inv.published && status === "active" && (
                   <Link href={`/invitation/${inv.slug}`} className="rounded-full border border-stone-300 px-4 py-2 text-sm font-medium hover:bg-stone-50">
                     Buka Halaman Publik

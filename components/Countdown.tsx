@@ -12,7 +12,15 @@ function diff(target: number) {
   };
 }
 
-export default function Countdown({ targetISO, color }: { targetISO: string; color: string }) {
+export default function Countdown({
+  targetISO,
+  color,
+  labels = ["Hari", "Jam", "Menit", "Detik"],
+}: {
+  targetISO: string;
+  color: string;
+  labels?: [string, string, string, string];
+}) {
   const target = new Date(targetISO + "T00:00:00").getTime();
   const [t, setT] = useState(() => diff(target));
   useEffect(() => {
@@ -21,10 +29,10 @@ export default function Countdown({ targetISO, color }: { targetISO: string; col
   }, [target]);
 
   const cells = [
-    { v: t.hari, l: "Hari" },
-    { v: t.jam, l: "Jam" },
-    { v: t.menit, l: "Menit" },
-    { v: t.detik, l: "Detik" },
+    { v: t.hari, l: labels[0] },
+    { v: t.jam, l: labels[1] },
+    { v: t.menit, l: labels[2] },
+    { v: t.detik, l: labels[3] },
   ];
   return (
     <div className="flex justify-center gap-2 sm:gap-3">

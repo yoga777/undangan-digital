@@ -1,8 +1,19 @@
 "use client";
 
 import { useState } from "react";
+import type { InvitationDict } from "@/lib/i18n";
+import { getDict } from "@/lib/i18n";
 
-export default function RsvpForm({ slug, color }: { slug: string; color: string }) {
+export default function RsvpForm({
+  slug,
+  color,
+  dict,
+}: {
+  slug: string;
+  color: string;
+  dict?: InvitationDict;
+}) {
+  const t = dict ?? getDict("id");
   const [name, setName] = useState("");
   const [status, setStatus] = useState("hadir");
   const [count, setCount] = useState(1);
@@ -25,7 +36,7 @@ export default function RsvpForm({ slug, color }: { slug: string; color: string 
     });
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      setError(data.error ?? "Gagal mengirim. Coba lagi.");
+      setError(data.error ?? t.formErrorFallback);
       return;
     }
     setDone(true);
@@ -34,9 +45,9 @@ export default function RsvpForm({ slug, color }: { slug: string; color: string 
   if (done) {
     return (
       <div className="rounded-2xl border border-stone-200 bg-white p-6 text-center">
-        <p className="font-display text-xl">Terima kasih, {name}!</p>
+        <p className="font-display text-xl">{t.formThankYouTitle.replace("{name}", name)}</p>
         <p className="mt-1 text-sm text-stone-500">
-          Konfirmasi kehadiran dan ucapan Anda sudah kami terima.
+          {t.formThankYouText}
         </p>
       </div>
     );
@@ -47,26 +58,26 @@ export default function RsvpForm({ slug, color }: { slug: string; color: string 
   return (
     <form onSubmit={submit} className="space-y-3 rounded-2xl border border-stone-200 bg-white p-5 text-left shadow-sm">
       <div>
-        <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-stone-500">Nama</label>
-        <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} required placeholder="Nama Anda" />
+        <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-stone-500">{t.formName}</label>
+        <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} required placeholder={t.formNamePlaceholder} />
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-stone-500">Kehadiran</label>
+          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-stone-500">{t.formAttendance}</label>
           <select className={inputCls} value={status} onChange={(e) => setStatus(e.target.value)}>
-            <option value="hadir">Hadir</option>
-            <option value="tidak_hadir">Tidak Hadir</option>
-            <option value="ragu">Masih Ragu</option>
+            <option value="hadir">{t.formAttendYes}</option>
+            <option value="tidak_hadir">{t.formAttendNo}</option>
+            <option value="ragu">{t.formAttendMaybe}</option>
           </select>
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-stone-500">Jumlah Tamu</label>
+          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-stone-500">{t.formGuestCount}</label>
           <input className={inputCls} type="number" min={1} max={10} value={count} onChange={(e) => setCount(Number(e.target.value))} />
         </div>
       </div>
       <div>
-        <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-stone-500">Ucapan & Doa</label>
-        <textarea className={inputCls} rows={3} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Tulis ucapan untuk kedua mempelai..." />
+        <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-stone-500">{t.formMessage}</label>
+        <textarea className={inputCls} rows={3} value={message} onChange={(e) => setMessage(e.target.value)} placeholder={t.formMessagePlaceholder} />
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
       <button
@@ -74,7 +85,7 @@ export default function RsvpForm({ slug, color }: { slug: string; color: string 
         className="w-full rounded-full py-3 text-sm font-semibold text-white"
         style={{ backgroundColor: color }}
       >
-        Kirim RSVP & Ucapan
+        {t.formSubmit}
       </button>
     </form>
   );

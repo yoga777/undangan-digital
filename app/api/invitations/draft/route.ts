@@ -46,6 +46,7 @@ export async function POST(req: Request) {
     design: {
       primaryColor: template.config.primaryColor,
       displayFont: template.config.displayFont,
+      language: "id",
     },
     createdAt: now.toISOString(),
     updatedAt: now.toISOString(),

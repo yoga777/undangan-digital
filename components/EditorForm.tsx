@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import type { Invitation, InvitationTemplate } from "@/lib/types";
+import type { Invitation, InvitationLanguage, InvitationTemplate } from "@/lib/types";
+import { MUSIC_LIBRARY } from "@/lib/music";
 
 const inputCls = "w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm";
 const labelCls = "mb-1 block text-xs font-medium uppercase tracking-wide text-stone-500";
@@ -23,6 +24,10 @@ function Field({
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
   return <h2 className="mb-4 mt-10 font-display text-2xl first:mt-0">{children}</h2>;
+}
+
+function Hint({ children }: { children: React.ReactNode }) {
+  return <p className="mt-1 text-xs leading-relaxed text-stone-400">{children}</p>;
 }
 
 export default function EditorForm({
@@ -96,7 +101,10 @@ export default function EditorForm({
         <Field label="Nama Panggilan"><input className={inputCls} value={content.groomNickname} onChange={(e) => set("groomNickname", e.target.value)} /></Field>
         <Field label="Nama Ayah"><input className={inputCls} value={content.groomFather} onChange={(e) => set("groomFather", e.target.value)} /></Field>
         <Field label="Nama Ibu"><input className={inputCls} value={content.groomMother} onChange={(e) => set("groomMother", e.target.value)} /></Field>
-        <Field label="URL Foto"><input className={inputCls} value={content.groomPhoto} onChange={(e) => set("groomPhoto", e.target.value)} placeholder="https://..." /></Field>
+        <Field label="URL Foto">
+          <input className={inputCls} value={content.groomPhoto} onChange={(e) => set("groomPhoto", e.target.value)} placeholder="https://..." />
+          <Hint>Tempel tautan gambar langsung (berakhiran .jpg/.png) — mis. dari Unsplash atau hasil unggahan Anda. Kosongkan bila belum ada foto.</Hint>
+        </Field>
       </div>
 
       <SectionTitle>Mempelai Wanita</SectionTitle>
@@ -105,7 +113,10 @@ export default function EditorForm({
         <Field label="Nama Panggilan"><input className={inputCls} value={content.brideNickname} onChange={(e) => set("brideNickname", e.target.value)} /></Field>
         <Field label="Nama Ayah"><input className={inputCls} value={content.brideFather} onChange={(e) => set("brideFather", e.target.value)} /></Field>
         <Field label="Nama Ibu"><input className={inputCls} value={content.brideMother} onChange={(e) => set("brideMother", e.target.value)} /></Field>
-        <Field label="URL Foto"><input className={inputCls} value={content.bridePhoto} onChange={(e) => set("bridePhoto", e.target.value)} placeholder="https://..." /></Field>
+        <Field label="URL Foto">
+          <input className={inputCls} value={content.bridePhoto} onChange={(e) => set("bridePhoto", e.target.value)} placeholder="https://..." />
+          <Hint>Tempel tautan gambar langsung (berakhiran .jpg/.png) — mis. dari Unsplash atau hasil unggahan Anda. Kosongkan bila belum ada foto.</Hint>
+        </Field>
       </div>
 
       <SectionTitle>Acara — Akad Nikah</SectionTitle>
@@ -114,7 +125,10 @@ export default function EditorForm({
         <Field label="Jam"><input className={inputCls} value={content.akadTime} onChange={(e) => set("akadTime", e.target.value)} placeholder="08.00 – 10.00 WIB" /></Field>
         <Field label="Tempat"><input className={inputCls} value={content.akadVenue} onChange={(e) => set("akadVenue", e.target.value)} /></Field>
         <Field label="Alamat"><input className={inputCls} value={content.akadAddress} onChange={(e) => set("akadAddress", e.target.value)} /></Field>
-        <Field label="URL Google Maps"><input className={inputCls} value={content.akadMapsUrl} onChange={(e) => set("akadMapsUrl", e.target.value)} placeholder="https://maps.google.com/..." /></Field>
+        <Field label="URL Google Maps">
+          <input className={inputCls} value={content.akadMapsUrl} onChange={(e) => set("akadMapsUrl", e.target.value)} placeholder="https://maps.google.com/..." />
+          <Hint>Cara dapat: buka Google Maps → cari lokasi → Bagikan → Salin tautan, lalu tempel di sini.</Hint>
+        </Field>
       </div>
 
       <SectionTitle>Acara — Resepsi</SectionTitle>
@@ -123,7 +137,10 @@ export default function EditorForm({
         <Field label="Jam"><input className={inputCls} value={content.receptionTime} onChange={(e) => set("receptionTime", e.target.value)} placeholder="11.00 – 13.00 WIB" /></Field>
         <Field label="Tempat"><input className={inputCls} value={content.receptionVenue} onChange={(e) => set("receptionVenue", e.target.value)} /></Field>
         <Field label="Alamat"><input className={inputCls} value={content.receptionAddress} onChange={(e) => set("receptionAddress", e.target.value)} /></Field>
-        <Field label="URL Google Maps"><input className={inputCls} value={content.receptionMapsUrl} onChange={(e) => set("receptionMapsUrl", e.target.value)} placeholder="https://maps.google.com/..." /></Field>
+        <Field label="URL Google Maps">
+          <input className={inputCls} value={content.receptionMapsUrl} onChange={(e) => set("receptionMapsUrl", e.target.value)} placeholder="https://maps.google.com/..." />
+          <Hint>Cara dapat: buka Google Maps → cari lokasi → Bagikan → Salin tautan, lalu tempel di sini.</Hint>
+        </Field>
       </div>
 
       <SectionTitle>Love Story</SectionTitle>
@@ -149,13 +166,48 @@ export default function EditorForm({
         </button>
       </div>
 
-      <SectionTitle>Galeri & Musik</SectionTitle>
+      <SectionTitle>Galeri, Musik & Video</SectionTitle>
       <Field label="Galeri Foto — satu URL per baris">
         <textarea className={inputCls} rows={4} value={content.gallery.join("\n")} onChange={(e) => set("gallery", e.target.value.split("\n").map((s) => s.trim()).filter(Boolean))} placeholder="https://...jpg" />
+        <Hint>Satu tautan gambar per baris. Foto pertama juga dipakai sebagai latar Gambar Story (9:16) di halaman Tamu & Check-in.</Hint>
       </Field>
-      <div className="mt-4">
-        <Field label="URL Musik Latar">
-          <input className={inputCls} value={content.musicUrl} onChange={(e) => set("musicUrl", e.target.value)} placeholder="https://... (ditampilkan sebagai tautan putar di halaman publik)" />
+      <div className="mt-4 grid gap-4">
+        <Field label="Musik Latar — Pilih dari Pustaka">
+          <select
+            className={inputCls}
+            value={MUSIC_LIBRARY.find((m) => m.url === content.musicUrl)?.id ?? (content.musicUrl ? "__custom" : "")}
+            onChange={(e) => {
+              const v = e.target.value;
+              if (v === "") set("musicUrl", "");
+              else if (v === "__custom") set("musicUrl", content.musicUrl || "");
+              else set("musicUrl", MUSIC_LIBRARY.find((m) => m.id === v)?.url ?? "");
+            }}
+          >
+            <option value="">— Tanpa musik —</option>
+            {MUSIC_LIBRARY.map((m) => (
+              <option key={m.id} value={m.id}>{m.label}</option>
+            ))}
+            <option value="__custom">URL sendiri…</option>
+          </select>
+        </Field>
+        <Field label="URL Musik Latar (atau isi sendiri)">
+          <input className={inputCls} value={content.musicUrl} onChange={(e) => set("musicUrl", e.target.value)} placeholder="https://...mp3" />
+          <Hint>Musik mulai berbunyi saat tamu menekan “Buka Undangan”, dan bisa dijeda lewat tombol melayang di halaman undangan.</Hint>
+        </Field>
+        {content.musicUrl && (
+          <div>
+            <span className={labelCls}>Dengar Pratinjau</span>
+            {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
+            <audio key={content.musicUrl} controls src={content.musicUrl} className="w-full" preload="none" />
+          </div>
+        )}
+        <Field label="Request Lagu ke Admin (opsional)">
+          <input className={inputCls} value={content.musicRequest} onChange={(e) => set("musicRequest", e.target.value)} placeholder="Mis. minta lagu “...” dari penyanyi ..." />
+          <Hint>Belum ada lagu yang cocok? Tulis judul lagu yang Anda inginkan — admin akan membantu mencarikannya.</Hint>
+        </Field>
+        <Field label="URL Video YouTube (opsional)">
+          <input className={inputCls} value={content.youtubeUrl} onChange={(e) => set("youtubeUrl", e.target.value)} placeholder="https://www.youtube.com/watch?v=..." />
+          <Hint>Tempel tautan video YouTube (watch, youtu.be, atau Shorts) — video tampil di undangan setelah bagian Galeri. Cocok untuk video prewedding atau live streaming.</Hint>
         </Field>
       </div>
 
@@ -248,6 +300,14 @@ export default function EditorForm({
             <option>Cormorant Garamond</option>
             <option>Great Vibes</option>
           </select>
+        </Field>
+        <Field label="Bahasa Undangan">
+          <select className={inputCls} value={design.language ?? "id"} onChange={(e) => setDesign({ ...design, language: e.target.value as InvitationLanguage })}>
+            <option value="id">Indonesia</option>
+            <option value="en">English</option>
+            <option value="ms">Melayu</option>
+          </select>
+          <Hint>Bahasa awal halaman undangan. Tamu tetap bisa berganti bahasa (ID/EN/MS) saat membuka undangan.</Hint>
         </Field>
       </div>
 

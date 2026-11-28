@@ -2,7 +2,7 @@ import fs from "fs";
 import path from "path";
 import { hashPassword } from "./password";
 import { slugify } from "./format";
-import type { DB, Invitation, InvitationContent } from "./types";
+import type { DB, Invitation, InvitationContent, InvitationGuest } from "./types";
 
 export { formatRupiah, formatDateID, slugify } from "./format";
 
@@ -57,6 +57,42 @@ function resolveDbFile(): string {
 declare global {
   // eslint-disable-next-line no-var
   var __weddingDB: DB | undefined;
+}
+
+// Fase C — kode check-in tamu: 6 karakter kapital (huruf + angka, tanpa
+// karakter ambigu), unik di dalam satu undangan.
+export function generateGuestCode(existing: string[] = []): string {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  for (let attempt = 0; attempt < 50; attempt++) {
+    let code = "";
+    for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    if (!existing.includes(code)) return code;
+  }
+  return "TAMU" + Math.random().toString(36).slice(2, 4).toUpperCase();
+}
+
+// Tamu contoh untuk undangan demo andi-sinta (dipakai seed & normalisasi DB lama).
+function demoGuests(nowIso: string): InvitationGuest[] {
+  const codes: string[] = [];
+  const mk = (name: string, group: string, checkedInAt: string | null) => {
+    const code = generateGuestCode(codes);
+    codes.push(code);
+    return {
+      id: "guest-seed-" + codes.length,
+      invitationId: "inv-demo-published",
+      name,
+      group,
+      code,
+      checkedInAt,
+      createdAt: nowIso,
+    } satisfies InvitationGuest;
+  };
+  return [
+    mk("Budi Santoso", "Teman Kantor", null),
+    mk("Sari Wulandari", "Teman Kampus", null),
+    mk("Keluarga Besar Hartono", "Keluarga Mempelai Pria", nowIso),
+    mk("Rizky Pratama", "Teman SMA", null),
+  ];
 }
 
 function seedDB(): DB {
@@ -117,6 +153,8 @@ function seedDB(): DB {
       "https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=800&q=80",
     ],
     musicUrl: "",
+    youtubeUrl: "",
+    musicRequest: "",
     bankAccounts: [
       { bank: "BCA", number: "1234567890", holder: "Andi Pratama" },
       { bank: "Mandiri", number: "0987654321", holder: "Sinta Maharani" },
@@ -271,7 +309,7 @@ function seedDB(): DB {
         thankYouMessage: "",
         thankYouPhoto: "",
         content: demoContent,
-        design: { primaryColor: "#B08D57", displayFont: "Playfair Display" },
+        design: { primaryColor: "#B08D57", displayFont: "Playfair Display", language: "id" },
         createdAt: iso(now),
         updatedAt: iso(now),
       },
@@ -297,7 +335,7 @@ function seedDB(): DB {
           brideName: "Rina Amelia",
           brideNickname: "Rina",
         },
-        design: { primaryColor: "#4A4A48", displayFont: "Cormorant Garamond" },
+        design: { primaryColor: "#4A4A48", displayFont: "Cormorant Garamond", language: "id" },
         createdAt: iso(plusDays(now, -100)),
         updatedAt: iso(plusDays(now, -10)),
       },
@@ -325,6 +363,7 @@ function seedDB(): DB {
     ],
     extensions: [],
     guestViews: [],
+    guests: demoGuests(iso(now)),
     activityLogs: [],
     settings: { platform_name: "UndanganKita", demo_mode: "true" },
   };
@@ -351,8 +390,21 @@ export function readDB(): DB {
         if (typeof inv.thankYouEnabled !== "boolean") inv.thankYouEnabled = false;
         if (inv.thankYouMessage === undefined) inv.thankYouMessage = "";
         if (inv.thankYouPhoto === undefined) inv.thankYouPhoto = "";
+        // Migrasi ringan Fase C: video YouTube, request lagu, bahasa undangan.
+        if (!inv.content) inv.content = emptyInvitationContent();
+        if (inv.content.youtubeUrl === undefined) inv.content.youtubeUrl = "";
+        if (inv.content.musicRequest === undefined) inv.content.musicRequest = "";
+        if (!inv.design) inv.design = { primaryColor: "#B08D57", displayFont: "Playfair Display", language: "id" };
+        if (!["id", "en", "ms"].includes(inv.design.language)) inv.design.language = "id";
       }
       if (!Array.isArray(parsed.guestViews)) parsed.guestViews = [];
+      // Migrasi ringan Fase C: koleksi tamu check-in. DB lama yang belum
+      // punya koleksi ini diisi tamu contoh untuk undangan demo.
+      if (!Array.isArray(parsed.guests)) {
+        parsed.guests = parsed.invitations?.some((i) => i.id === "inv-demo-published")
+          ? demoGuests(new Date().toISOString())
+          : [];
+      }
       globalThis.__weddingDB = parsed;
       return globalThis.__weddingDB;
     }
@@ -439,6 +491,8 @@ export function emptyInvitationContent(): InvitationContent {
     loveStory: [],
     gallery: [],
     musicUrl: "",
+    youtubeUrl: "",
+    musicRequest: "",
     bankAccounts: [],
   };
 }

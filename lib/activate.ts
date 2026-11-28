@@ -116,6 +116,7 @@ export function activateOrder(orderId: string): { order: Order; invitationId: st
         design: {
           primaryColor: template?.config.primaryColor ?? "#B08D57",
           displayFont: template?.config.displayFont ?? "Playfair Display",
+          language: "id",
         },
         createdAt: now.toISOString(),
         updatedAt: now.toISOString(),

@@ -149,12 +149,19 @@ export interface InvitationContent {
   loveStory: LoveStoryItem[];
   gallery: string[];
   musicUrl: string;
+  // Fase C — video YouTube di undangan & request lagu ke admin.
+  youtubeUrl: string;
+  musicRequest: string;
   bankAccounts: BankAccount[];
 }
+
+export type InvitationLanguage = "id" | "en" | "ms";
 
 export interface InvitationDesign {
   primaryColor: string;
   displayFont: TemplateConfig["displayFont"];
+  // Fase C — bahasa halaman undangan publik (Indonesia/Inggris/Melayu).
+  language: InvitationLanguage;
 }
 
 export interface Invitation {
@@ -207,6 +214,17 @@ export interface GuestView {
   createdAt: string;
 }
 
+// Fase C — tamu terdaftar untuk QR check-in & layar sapa.
+export interface InvitationGuest {
+  id: string;
+  invitationId: string;
+  name: string;
+  group: string;
+  code: string; // 6 karakter kapital unik per undangan
+  checkedInAt: string | null;
+  createdAt: string;
+}
+
 export interface InvitationExtension {
   id: string;
   invitationId: string;
@@ -239,6 +257,7 @@ export interface DB {
   rsvps: Rsvp[];
   guestbooks: GuestbookEntry[];
   guestViews: GuestView[];
+  guests: InvitationGuest[];
   extensions: InvitationExtension[];
   activityLogs: ActivityLog[];
   settings: Record<string, string>;

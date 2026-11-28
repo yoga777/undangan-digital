@@ -243,14 +243,17 @@
             "number": "0987654321",
             "holder": "Sinta Maharani"
           }
-        ]
+        ],
+        "youtubeUrl": "",
+        "musicRequest": ""
       },
       "design": {
         "primaryColor": "#B08D57",
-        "displayFont": "Playfair Display"
+        "displayFont": "Playfair Display",
+        "language": "id"
       },
       "createdAt": "2026-11-28T04:44:43.036Z",
-      "updatedAt": "2026-11-28T04:44:43.036Z"
+      "updatedAt": "2026-11-28T10:43:02.068Z"
     },
     {
       "id": "inv-demo-expired",
@@ -324,11 +327,14 @@
             "number": "0987654321",
             "holder": "Sinta Maharani"
           }
-        ]
+        ],
+        "youtubeUrl": "",
+        "musicRequest": ""
       },
       "design": {
         "primaryColor": "#4A4A48",
-        "displayFont": "Cormorant Garamond"
+        "displayFont": "Cormorant Garamond",
+        "language": "id"
       },
       "createdAt": "2026-08-20T04:44:43.036Z",
       "updatedAt": "2026-11-18T04:44:43.036Z"
@@ -357,9 +363,129 @@
   ],
   "extensions": [],
   "guestViews": [],
-  "activityLogs": [],
+  "activityLogs": [
+    {
+      "id": "log-6p3uiuq5",
+      "userId": "user-demo",
+      "action": "edit",
+      "module": "invitations",
+      "referenceId": "inv-demo-published",
+      "description": "Konten undangan diperbarui",
+      "createdAt": "2026-11-28T10:43:02.068Z"
+    },
+    {
+      "id": "log-sfiuu1we",
+      "userId": "user-demo",
+      "action": "edit",
+      "module": "invitations",
+      "referenceId": "inv-demo-published",
+      "description": "Konten undangan diperbarui",
+      "createdAt": "2026-11-28T10:43:02.026Z"
+    },
+    {
+      "id": "log-kirxiutx",
+      "userId": "user-demo",
+      "action": "hapus_tamu",
+      "module": "guests",
+      "referenceId": "inv-demo-published",
+      "description": "Tamu Massal Dua dihapus",
+      "createdAt": "2026-11-28T10:42:48.061Z"
+    },
+    {
+      "id": "log-r5u9ayv6",
+      "userId": "user-demo",
+      "action": "hapus_tamu",
+      "module": "guests",
+      "referenceId": "inv-demo-published",
+      "description": "Tamu Massal Satu dihapus",
+      "createdAt": "2026-11-28T10:42:48.055Z"
+    },
+    {
+      "id": "log-hcqg7sn4",
+      "userId": "user-demo",
+      "action": "checkin_manual",
+      "module": "guests",
+      "referenceId": "inv-demo-published",
+      "description": "Check-in manual: Massal Satu",
+      "createdAt": "2026-11-28T10:42:48.021Z"
+    },
+    {
+      "id": "log-f73a28ws",
+      "userId": "user-demo",
+      "action": "tambah_tamu",
+      "module": "guests",
+      "referenceId": "inv-demo-published",
+      "description": "2 tamu ditambahkan",
+      "createdAt": "2026-11-28T10:42:48.014Z"
+    },
+    {
+      "id": "log-93us8t53",
+      "userId": "user-demo",
+      "action": "edit",
+      "module": "invitations",
+      "referenceId": "inv-demo-published",
+      "description": "Konten undangan diperbarui",
+      "createdAt": "2026-11-28T10:42:47.774Z"
+    },
+    {
+      "id": "log-5lrs4bn4",
+      "userId": "user-demo",
+      "action": "edit",
+      "module": "invitations",
+      "referenceId": "inv-demo-published",
+      "description": "Konten undangan diperbarui",
+      "createdAt": "2026-11-28T10:42:47.762Z"
+    },
+    {
+      "id": "log-f2fieb24",
+      "userId": "user-demo",
+      "action": "tambah_tamu",
+      "module": "guests",
+      "referenceId": "inv-demo-published",
+      "description": "1 tamu ditambahkan",
+      "createdAt": "2026-11-28T10:42:47.571Z"
+    }
+  ],
   "settings": {
     "platform_name": "UndanganKita",
     "demo_mode": "true"
-  }
+  },
+  "guests": [
+    {
+      "id": "guest-seed-1",
+      "invitationId": "inv-demo-published",
+      "name": "Budi Santoso",
+      "group": "Teman Kantor",
+      "code": "T64E22",
+      "checkedInAt": null,
+      "createdAt": "2026-11-28T10:42:29.565Z"
+    },
+    {
+      "id": "guest-seed-2",
+      "invitationId": "inv-demo-published",
+      "name": "Sari Wulandari",
+      "group": "Teman Kampus",
+      "code": "D9DEUE",
+      "checkedInAt": null,
+      "createdAt": "2026-11-28T10:42:29.565Z"
+    },
+    {
+      "id": "guest-seed-3",
+      "invitationId": "inv-demo-published",
+      "name": "Keluarga Besar Hartono",
+      "group": "Keluarga Mempelai Pria",
+      "code": "RE2TVX",
+      "checkedInAt": "2026-11-28T10:42:29.565Z",
+      "createdAt": "2026-11-28T10:42:29.565Z"
+    },
+    {
+      "id": "guest-seed-4",
+      "invitationId": "inv-demo-published",
+      "name": "Rizky Pratama",
+      "group": "Teman SMA",
+      "code": "YM47QW",
+      "checkedInAt": null,
+      "createdAt": "2026-11-28T10:42:29.565Z"
+    }
+  ]
 }

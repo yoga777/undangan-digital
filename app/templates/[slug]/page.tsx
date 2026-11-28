@@ -22,7 +22,7 @@ const dummyInvitation = (templateId: string, primary: string, font: Invitation["
   thankYouPhoto: "",
   startedAt: new Date().toISOString(),
   expiredAt: new Date(Date.now() + 86400000).toISOString(),
-  design: { primaryColor: primary, displayFont: font },
+  design: { primaryColor: primary, displayFont: font, language: "id" },
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   content: {
@@ -57,6 +57,8 @@ const dummyInvitation = (templateId: string, primary: string, font: Invitation["
       "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=800&q=80",
     ],
     musicUrl: "",
+    youtubeUrl: "",
+    musicRequest: "",
     bankAccounts: [{ bank: "BCA", number: "1234567890", holder: "Romeo Pratama" }],
   },
 });
