@@ -14,7 +14,7 @@ export default async function PreviewInvitationPage({
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   const { id } = await params;
-  const db = readDB();
+  const db = await readDB();
   const inv = db.invitations.find((i) => i.id === id);
   if (!inv) notFound();
   if (inv.userId !== user.id && user.role !== "admin") notFound();

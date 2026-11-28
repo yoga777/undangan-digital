@@ -6,7 +6,7 @@ import Link from "next/link";
 export default function Logo({
   href = "/",
   size = 30,
-  textClassName = "font-display text-xl tracking-wide text-ink",
+  textClassName = "font-display text-lg tracking-wide text-ink sm:text-xl",
   centered = false,
 }: {
   href?: string | null;

@@ -18,7 +18,7 @@ export async function POST(req: Request) {
   const invitationId = body.invitationId ? String(body.invitationId) : null;
   const mode = body.mode ? String(body.mode) : null;
 
-  const db = readDB();
+  const db = await readDB();
   const pkg = db.packages.find((p) => p.id === packageId && p.status === "active");
   if (!pkg) return NextResponse.json({ error: "Paket tidak ditemukan / tidak aktif." }, { status: 400 });
 
@@ -116,7 +116,7 @@ export async function POST(req: Request) {
   db.payments.unshift(payment);
   logActivity(db, user.id, "create_order", "orders", order.id,
     `Order ${orderNumber} (${kind}) total ${pkg.price}`);
-  writeDB(db);
+  await writeDB(db);
 
   return NextResponse.json({
     ok: true,

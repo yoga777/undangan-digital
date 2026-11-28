@@ -12,7 +12,7 @@ export default async function AdminLogsPage({
   searchParams: Promise<{ page?: string }>;
 }) {
   const { page: pageParam } = await searchParams;
-  const db = readDB();
+  const db = await readDB();
   const total = db.activityLogs.length;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const page = Math.min(Math.max(1, Number(pageParam ?? 1) || 1), totalPages);

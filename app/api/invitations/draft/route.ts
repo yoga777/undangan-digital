@@ -14,7 +14,7 @@ export async function POST(req: Request) {
 
   const body = await req.json().catch(() => ({}));
   const templateId = String(body.templateId ?? "");
-  const db = readDB();
+  const db = await readDB();
   const template = db.templates.find((t) => t.id === templateId && t.status === "published");
   if (!template) {
     return NextResponse.json({ error: "Template tidak ditemukan." }, { status: 400 });
@@ -54,6 +54,6 @@ export async function POST(req: Request) {
   db.invitations.unshift(inv);
   logActivity(db, user.id, "create_draft", "invitations", inv.id,
     `Draft gratis dibuat dari template ${template.name}`);
-  writeDB(db);
+  await writeDB(db);
   return NextResponse.json({ ok: true, invitationId: inv.id, slug: inv.slug });
 }

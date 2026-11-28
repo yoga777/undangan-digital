@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminUsersPage() {
   const me = await getCurrentUser();
-  const db = readDB();
+  const db = await readDB();
   const rows: AdminUserRow[] = db.users
     .filter((u) => u.status !== "deleted")
     .map((u) => ({

@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import { isPubliclyVisible, readDB, writeDB } from "@/lib/store";
+import type { DB, Invitation } from "@/lib/types";
 
 // Fase C — Check-in publik tamu via QR / kode.
 // POST {code}: catat kehadiran tamu (idempoten — kode yang sudah check-in
 // membalas alreadyCheckedIn). GET: ringkasan untuk Layar Sapa (10 check-in
 // terakhir + total hadir). Hanya untuk undangan published + aktif.
-function findPublicInvitation(slug: string) {
-  const db = readDB();
+async function findPublicInvitation(slug: string) {
+  const db = await readDB();
   const inv = db.invitations.find((i) => i.slug === slug);
   if (!inv || !isPubliclyVisible(inv)) return { db, inv: null };
   return { db, inv };
@@ -14,7 +15,7 @@ function findPublicInvitation(slug: string) {
 
 // Info tampilan untuk halaman check-in & Layar Sapa (klien): nama mempelai
 // + warna template agar kedua layar mengikuti tema undangan.
-function displayInfo(db: ReturnType<typeof readDB>, inv: NonNullable<ReturnType<typeof findPublicInvitation>["inv"]>) {
+function displayInfo(db: DB, inv: Invitation) {
   const template = db.templates.find((t) => t.id === inv.templateId);
   const c = inv.content;
   return {
@@ -35,7 +36,7 @@ export async function POST(
   if (!code) {
     return NextResponse.json({ error: "Kode tamu wajib diisi." }, { status: 400 });
   }
-  const { db, inv } = findPublicInvitation(slug);
+  const { db, inv } = await findPublicInvitation(slug);
   if (!inv) {
     return NextResponse.json({ error: "Undangan tidak tersedia." }, { status: 404 });
   }
@@ -51,7 +52,7 @@ export async function POST(
   const alreadyCheckedIn = Boolean(guest.checkedInAt);
   if (!alreadyCheckedIn) {
     guest.checkedInAt = new Date().toISOString();
-    writeDB(db);
+    await writeDB(db);
   }
   return NextResponse.json({
     ok: true,
@@ -68,7 +69,7 @@ export async function GET(
   { params }: { params: Promise<{ slug: string }> }
 ) {
   const { slug } = await params;
-  const { db, inv } = findPublicInvitation(slug);
+  const { db, inv } = await findPublicInvitation(slug);
   if (!inv) {
     return NextResponse.json({ error: "Undangan tidak tersedia." }, { status: 404 });
   }

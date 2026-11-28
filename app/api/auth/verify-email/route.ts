@@ -11,7 +11,7 @@ export async function POST(req: Request) {
   if (!token) {
     return NextResponse.json({ error: "Token verifikasi tidak ada." }, { status: 400 });
   }
-  const db = readDB();
+  const db = await readDB();
   const user = db.users.find((u) => u.verifyToken && u.verifyToken === token);
   if (!user) {
     return NextResponse.json(
@@ -29,7 +29,7 @@ export async function POST(req: Request) {
   user.verifyToken = null;
   user.verifyTokenExpiresAt = null;
   logActivity(db, user.id, "verify_email", "users", user.id, `Email terverifikasi: ${user.email}`);
-  writeDB(db);
+  await writeDB(db);
   return NextResponse.json({ ok: true, email: user.email });
 }
 
@@ -39,7 +39,7 @@ export async function POST(req: Request) {
 export async function PUT(req: Request) {
   const body = await req.json().catch(() => ({}));
   const email = String(body.email ?? "").trim().toLowerCase();
-  const db = readDB();
+  const db = await readDB();
   const user = db.users.find((u) => u.email === email);
   if (!user) {
     return NextResponse.json({ error: "Email tidak ditemukan." }, { status: 404 });
@@ -51,7 +51,7 @@ export async function PUT(req: Request) {
   user.verifyToken = token;
   user.verifyTokenExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
   logActivity(db, user.id, "resend_verification", "users", user.id, `Kirim ulang verifikasi: ${email}`);
-  writeDB(db);
+  await writeDB(db);
   const sent = await sendVerificationEmail(email, user.name, token);
   return NextResponse.json({
     ok: true,

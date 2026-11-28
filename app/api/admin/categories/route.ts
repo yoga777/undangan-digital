@@ -17,10 +17,10 @@ export async function POST(req: Request) {
     description: typeof body.description === "string" ? body.description.trim() : "",
     status: body.status === "inactive" ? "inactive" : "active",
   };
-  const db = readDB();
+  const db = await readDB();
   db.categories.push(cat);
   logActivity(db, admin.id, "create_category", "categories", cat.id,
     `Admin membuat kategori ${cat.name}`);
-  writeDB(db);
+  await writeDB(db);
   return NextResponse.json({ ok: true, category: cat }, { status: 201 });
 }

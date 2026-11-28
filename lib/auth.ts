@@ -85,7 +85,7 @@ export async function getCurrentUser(): Promise<User | null> {
   }
   if (payload.exp < Math.floor(Date.now() / 1000)) return null;
 
-  const db = readDB();
+  const db = await readDB();
   const user = db.users.find((u) => u.id === payload.uid) ?? null;
   if (!user || user.status !== "active") return null;
   return user;

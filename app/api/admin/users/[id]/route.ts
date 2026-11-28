@@ -12,7 +12,7 @@ export async function PATCH(
   if (error) return error;
   const { id } = await params;
   const body = await req.json().catch(() => ({}));
-  const db = readDB();
+  const db = await readDB();
   const target = db.users.find((u) => u.id === id && u.status !== "deleted");
   if (!target) return NextResponse.json({ error: "Pengguna tidak ditemukan." }, { status: 404 });
 
@@ -59,7 +59,7 @@ export async function PATCH(
   }
   logActivity(db, admin.id, "update_user", "users", target.id,
     `Admin mengubah pengguna ${target.email} (${changes.join(", ")})`);
-  writeDB(db);
+  await writeDB(db);
   return NextResponse.json({
     ok: true,
     user: { id: target.id, name: target.name, email: target.email, phone: target.phone, role: target.role, status: target.status },
@@ -76,7 +76,7 @@ export async function DELETE(
   const { user: admin, error } = await requireAdmin();
   if (error) return error;
   const { id } = await params;
-  const db = readDB();
+  const db = await readDB();
   const target = db.users.find((u) => u.id === id && u.status !== "deleted");
   if (!target) return NextResponse.json({ error: "Pengguna tidak ditemukan." }, { status: 404 });
   if (target.id === admin.id) {
@@ -98,6 +98,6 @@ export async function DELETE(
   target.status = "deleted";
   logActivity(db, admin.id, "delete_user", "users", target.id,
     `Admin menghapus pengguna ${target.email} (soft-delete)`);
-  writeDB(db);
+  await writeDB(db);
   return NextResponse.json({ ok: true });
 }

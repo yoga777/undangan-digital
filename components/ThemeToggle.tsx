@@ -26,7 +26,7 @@ export default function ThemeToggle() {
       onClick={toggle}
       aria-label={dark ? "Ganti ke mode terang" : "Ganti ke mode gelap"}
       aria-pressed={dark}
-      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-stone-300 text-stone-600 hover:text-ink dark:border-slate-600 dark:text-slate-300 dark:hover:text-white"
+      className="inline-flex h-[30px] w-[30px] items-center justify-center sm:h-9 sm:w-9 rounded-full border border-stone-300 text-stone-600 hover:text-ink dark:border-slate-600 dark:text-slate-300 dark:hover:text-white"
     >
       {dark ? (
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">

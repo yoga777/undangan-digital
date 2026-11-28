@@ -4,8 +4,8 @@ import { effectiveStatus, formatDateID, formatRupiah, readDB } from "@/lib/store
 export const dynamic = "force-dynamic";
 
 // Ringkasan admin — guard role ada di app/admin/layout.tsx.
-export default function AdminPage() {
-  const db = readDB();
+export default async function AdminPage() {
+  const db = await readDB();
   const paidOrders = db.orders.filter((o) => o.status === "paid");
   const revenue = paidOrders.reduce((s, o) => s + o.total, 0);
   const activeInv = db.invitations.filter((i) => effectiveStatus(i) === "active").length;

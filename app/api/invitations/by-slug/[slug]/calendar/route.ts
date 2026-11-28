@@ -10,7 +10,7 @@ export async function GET(
 ) {
   const { slug } = await params;
   const event = new URL(req.url).searchParams.get("event") === "resepsi" ? "resepsi" : "akad";
-  const db = readDB();
+  const db = await readDB();
   const inv = db.invitations.find((i) => i.slug === slug);
   if (!inv || !isPubliclyVisible(inv)) {
     return new Response("Undangan tidak tersedia.", { status: 404 });

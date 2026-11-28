@@ -13,7 +13,7 @@ export default async function LayarUcapanPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const db = readDB();
+  const db = await readDB();
   const inv = db.invitations.find((i) => i.slug === slug);
   if (!inv) notFound();
   if (!isPubliclyVisible(inv)) {

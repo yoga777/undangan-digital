@@ -7,13 +7,23 @@ import type { DB, Invitation, InvitationContent, InvitationGuest } from "./types
 export { formatRupiah, formatDateID, slugify } from "./format";
 
 // ---------------------------------------------------------------------------
-// Data layer MODE DEMO.
-// Tanpa kredensial Supabase, seluruh data disimpan di file JSON lokal
-// (app/data/db.json) agar alur register -> beli -> bayar -> aktivasi ->
-// edit -> publish -> halaman publik bisa didemokan end-to-end.
-// Untuk produksi, ganti implementasi fungsi di file ini dengan query
-// Supabase (lihat lib/supabase.ts dan supabase/schema.sql) — tanda tangan
-// fungsi readDB/writeDB adalah satu-satunya titik integrasi.
+// Data layer — dua backend, dipilih otomatis dari env:
+//
+// 1. MODE SUPABASE (produksi): bila NEXT_PUBLIC_SUPABASE_URL dan
+//    SUPABASE_SERVICE_ROLE_KEY terisi, seluruh DB disimpan sebagai SATU
+//    baris JSONB pada tabel public.app_state (id = 1) dan diakses lewat
+//    REST PostgREST. Ini perbaikan permanen untuk bug "data hilang antar
+//    request" di Vercel: filesystem serverless bersifat per-instance,
+//    sedangkan Supabase terpusat — draft, RSVP, check-in, dsb. yang ditulis
+//    satu request terbaca konsisten oleh request berikutnya.
+//    Catatan: konkurensi bersifat last-write-wins (satu dokumen JSON).
+//
+// 2. MODE FILE (demo/lokal): tanpa env Supabase, data disimpan di file JSON
+//    lokal (app/data/db.json; di Vercel disalin ke /tmp) seperti sebelumnya.
+//    Di Vercel mode ini TIDAK persisten antar-instance — isi env Supabase
+//    untuk pemakaian nyata.
+//
+// readDB/writeDB (async) adalah satu-satunya titik integrasi pemanggil.
 // ---------------------------------------------------------------------------
 
 const DATA_DIR = path.join(process.cwd(), "data");
@@ -24,8 +34,9 @@ const TMP_DB_FILE = "/tmp/undangan-db.json";
 // Bila env VERCEL terdeteksi — atau direktori data lokal tidak bisa ditulis —
 // DB demo disalin dari seed bawaan (data/db.json yang ter-commit) ke
 // /tmp/undangan-db.json pada pemakaian pertama, lalu dibaca/ditulis di sana.
-// Konsekuensi mode demo di Vercel: data bisa ter-reset saat cold start /
-// redeploy. Perbaikan permanennya adalah migrasi ke Supabase (lihat README).
+// Konsekuensi mode file di Vercel: data bisa ter-reset saat cold start /
+// redeploy dan tidak konsisten antar-instance. Perbaikan permanennya adalah
+// mode Supabase di atas (otomatis aktif bila env Supabase terisi).
 let resolvedDbFile: string | null = null;
 function resolveDbFile(): string {
   if (resolvedDbFile) return resolvedDbFile;
@@ -57,6 +68,74 @@ function resolveDbFile(): string {
 declare global {
   // eslint-disable-next-line no-var
   var __weddingDB: DB | undefined;
+}
+
+// --- Backend Supabase (REST PostgREST) --------------------------------------
+
+const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/+$/, "");
+const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
+
+function useSupabase(): boolean {
+  return Boolean(SUPABASE_URL && SUPABASE_SERVICE_KEY);
+}
+
+function supabaseHeaders(extra: Record<string, string> = {}): Record<string, string> {
+  return {
+    apikey: SUPABASE_SERVICE_KEY,
+    Authorization: `Bearer ${SUPABASE_SERVICE_KEY}`,
+    "Content-Type": "application/json",
+    ...extra,
+  };
+}
+
+async function readDBFromSupabase(): Promise<DB> {
+  let res: Response;
+  try {
+    res = await fetch(`${SUPABASE_URL}/rest/v1/app_state?id=eq.1&select=data`, {
+      headers: supabaseHeaders(),
+      cache: "no-store",
+    });
+  } catch (e) {
+    // Sengaja dilempar (bukan fallback ke file) agar tidak terjadi
+    // split-brain: sebagian data di Supabase, sebagian di file lokal.
+    throw new Error(
+      `Gagal membaca state aplikasi dari Supabase (jaringan): ${e instanceof Error ? e.message : String(e)}`
+    );
+  }
+  if (!res.ok) {
+    const detail = await res.text().catch(() => "");
+    throw new Error(`Gagal membaca state aplikasi dari Supabase: HTTP ${res.status} ${detail}`.trim());
+  }
+  const rows = (await res.json()) as { data: DB }[];
+  if (Array.isArray(rows) && rows.length > 0 && rows[0]?.data) {
+    const db = normalizeDB(rows[0].data);
+    globalThis.__weddingDB = db;
+    return db;
+  }
+  // Baris app_state belum ada — inisialisasi dari seed bawaan lalu simpan.
+  const db = normalizeDB(seedDB());
+  await writeDBToSupabase(db);
+  globalThis.__weddingDB = db;
+  return db;
+}
+
+async function writeDBToSupabase(db: DB): Promise<void> {
+  let res: Response;
+  try {
+    res = await fetch(`${SUPABASE_URL}/rest/v1/app_state`, {
+      method: "POST",
+      headers: supabaseHeaders({ Prefer: "resolution=merge-duplicates" }),
+      body: JSON.stringify({ id: 1, data: db, updated_at: new Date().toISOString() }),
+    });
+  } catch (e) {
+    throw new Error(
+      `Gagal menulis state aplikasi ke Supabase (jaringan): ${e instanceof Error ? e.message : String(e)}`
+    );
+  }
+  if (!res.ok) {
+    const detail = await res.text().catch(() => "");
+    throw new Error(`Gagal menulis state aplikasi ke Supabase: HTTP ${res.status} ${detail}`.trim());
+  }
 }
 
 // Fase C — kode check-in tamu: 6 karakter kapital (huruf + angka, tanpa
@@ -370,42 +449,51 @@ function seedDB(): DB {
   return db;
 }
 
-export function readDB(): DB {
+// Migrasi ringan untuk data lama (dari file JSON maupun baris app_state):
+// field yang ditambahkan pada fase-fase berikutnya diisi nilai default agar
+// kode pemanggil tidak pernah menjumpai undefined.
+function normalizeDB(parsed: DB): DB {
+  // User lama (sebelum fitur verifikasi email) dianggap sudah terverifikasi
+  // agar tidak terkunci.
+  for (const u of parsed.users ?? []) {
+    if (typeof u.emailVerified !== "boolean") u.emailVerified = true;
+    if (u.verifyToken === undefined) u.verifyToken = null;
+    if (u.verifyTokenExpiresAt === undefined) u.verifyTokenExpiresAt = null;
+  }
+  // Fase A+B: field undangan baru + koleksi guestViews.
+  // Fase C: video YouTube, request lagu, bahasa undangan.
+  for (const inv of parsed.invitations ?? []) {
+    if (inv.pin === undefined) inv.pin = null;
+    if (typeof inv.thankYouEnabled !== "boolean") inv.thankYouEnabled = false;
+    if (inv.thankYouMessage === undefined) inv.thankYouMessage = "";
+    if (inv.thankYouPhoto === undefined) inv.thankYouPhoto = "";
+    if (!inv.content) inv.content = emptyInvitationContent();
+    if (inv.content.youtubeUrl === undefined) inv.content.youtubeUrl = "";
+    if (inv.content.musicRequest === undefined) inv.content.musicRequest = "";
+    if (!inv.design) inv.design = { primaryColor: "#B08D57", displayFont: "Playfair Display", language: "id" };
+    if (!["id", "en", "ms"].includes(inv.design.language)) inv.design.language = "id";
+  }
+  if (!Array.isArray(parsed.guestViews)) parsed.guestViews = [];
+  // Fase C: koleksi tamu check-in. DB lama yang belum punya koleksi ini
+  // diisi tamu contoh untuk undangan demo.
+  if (!Array.isArray(parsed.guests)) {
+    parsed.guests = parsed.invitations?.some((i) => i.id === "inv-demo-published")
+      ? demoGuests(new Date().toISOString())
+      : [];
+  }
+  return parsed;
+}
+
+export async function readDB(): Promise<DB> {
+  if (useSupabase()) return readDBFromSupabase();
+  // Mode file: perilaku persis seperti sebelumnya (cache per-proses + file).
   if (globalThis.__weddingDB) return globalThis.__weddingDB;
   const DB_FILE = resolveDbFile();
   try {
     if (fs.existsSync(DB_FILE)) {
       const raw = fs.readFileSync(DB_FILE, "utf-8");
       const parsed = JSON.parse(raw) as DB;
-      // Migrasi ringan: user lama (db.json sebelum fitur verifikasi email)
-      // dianggap sudah terverifikasi agar tidak terkunci.
-      for (const u of parsed.users ?? []) {
-        if (typeof u.emailVerified !== "boolean") u.emailVerified = true;
-        if (u.verifyToken === undefined) u.verifyToken = null;
-        if (u.verifyTokenExpiresAt === undefined) u.verifyTokenExpiresAt = null;
-      }
-      // Migrasi ringan Fase A+B: field undangan baru + koleksi guestViews.
-      for (const inv of parsed.invitations ?? []) {
-        if (inv.pin === undefined) inv.pin = null;
-        if (typeof inv.thankYouEnabled !== "boolean") inv.thankYouEnabled = false;
-        if (inv.thankYouMessage === undefined) inv.thankYouMessage = "";
-        if (inv.thankYouPhoto === undefined) inv.thankYouPhoto = "";
-        // Migrasi ringan Fase C: video YouTube, request lagu, bahasa undangan.
-        if (!inv.content) inv.content = emptyInvitationContent();
-        if (inv.content.youtubeUrl === undefined) inv.content.youtubeUrl = "";
-        if (inv.content.musicRequest === undefined) inv.content.musicRequest = "";
-        if (!inv.design) inv.design = { primaryColor: "#B08D57", displayFont: "Playfair Display", language: "id" };
-        if (!["id", "en", "ms"].includes(inv.design.language)) inv.design.language = "id";
-      }
-      if (!Array.isArray(parsed.guestViews)) parsed.guestViews = [];
-      // Migrasi ringan Fase C: koleksi tamu check-in. DB lama yang belum
-      // punya koleksi ini diisi tamu contoh untuk undangan demo.
-      if (!Array.isArray(parsed.guests)) {
-        parsed.guests = parsed.invitations?.some((i) => i.id === "inv-demo-published")
-          ? demoGuests(new Date().toISOString())
-          : [];
-      }
-      globalThis.__weddingDB = parsed;
+      globalThis.__weddingDB = normalizeDB(parsed);
       return globalThis.__weddingDB;
     }
   } catch {
@@ -413,12 +501,16 @@ export function readDB(): DB {
   }
   const db = seedDB();
   globalThis.__weddingDB = db;
-  writeDB(db);
+  await writeDB(db);
   return db;
 }
 
-export function writeDB(db: DB): void {
+export async function writeDB(db: DB): Promise<void> {
   globalThis.__weddingDB = db;
+  if (useSupabase()) {
+    await writeDBToSupabase(db);
+    return;
+  }
   const DB_FILE = resolveDbFile();
   try {
     fs.mkdirSync(path.dirname(DB_FILE), { recursive: true });

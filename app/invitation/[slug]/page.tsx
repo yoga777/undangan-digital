@@ -29,7 +29,7 @@ export default async function PublicInvitationPage({
 }) {
   const { slug } = await params;
   const sp = await searchParams;
-  const db = readDB();
+  const db = await readDB();
   const inv = db.invitations.find((i) => i.slug === slug);
   if (!inv) notFound();
 

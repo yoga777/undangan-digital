@@ -15,8 +15,8 @@ import type { Invitation, Order } from "./types";
 // pembayaran mode demo. Idempoten: order yang sudah punya activatedAt tidak
 // akan mengaktifkan undangan dua kali (Business Rule #13 PRD).
 // ---------------------------------------------------------------------------
-export function activateOrder(orderId: string): { order: Order; invitationId: string | null } {
-  const db = readDB();
+export async function activateOrder(orderId: string): Promise<{ order: Order; invitationId: string | null }> {
+  const db = await readDB();
   const order = db.orders.find((o) => o.id === orderId);
   if (!order) throw new Error("Order tidak ditemukan");
 
@@ -128,6 +128,6 @@ export function activateOrder(orderId: string): { order: Order; invitationId: st
     }
   }
 
-  writeDB(db);
+  await writeDB(db);
   return { order, invitationId };
 }

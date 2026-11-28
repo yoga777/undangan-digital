@@ -72,8 +72,8 @@ const FAQS = [
   },
 ];
 
-export default function HomePage() {
-  const db = readDB();
+export default async function HomePage() {
+  const db = await readDB();
   const templates = db.templates.filter((t) => t.status === "published");
   const packages = db.packages.filter((p) => p.status === "active");
   const minPrice = Math.min(...packages.map((p) => p.price));

@@ -16,7 +16,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Signature tidak valid" }, { status: 403 });
   }
 
-  const db = readDB();
+  const db = await readDB();
   const order = db.orders.find((o) => o.orderNumber === payload.order_id);
   if (!order) return NextResponse.json({ error: "Order tidak ditemukan" }, { status: 404 });
 
@@ -28,23 +28,23 @@ export async function POST(req: Request) {
   }
   logActivity(db, null, "webhook", "payments", order.id,
     `Midtrans ${payload.transaction_status} untuk ${payload.order_id}`);
-  writeDB(db);
+  await writeDB(db);
 
   const settled =
     payload.transaction_status === "settlement" ||
     (payload.transaction_status === "capture" && payload.fraud_status === "accept");
 
   if (settled) {
-    activateOrder(order.id); // idempoten
+    await activateOrder(order.id); // idempoten
     return NextResponse.json({ ok: true, activated: true });
   }
 
   if (["expire", "cancel", "deny"].includes(payload.transaction_status)) {
-    const db2 = readDB();
+    const db2 = await readDB();
     const o = db2.orders.find((x) => x.id === order.id);
     if (o && o.status === "pending") {
       o.status = payload.transaction_status === "expire" ? "expired" : "failed";
-      writeDB(db2);
+      await writeDB(db2);
     }
   }
   return NextResponse.json({ ok: true, activated: false });

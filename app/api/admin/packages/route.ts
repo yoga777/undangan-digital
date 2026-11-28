@@ -34,10 +34,10 @@ export async function POST(req: Request) {
     features,
     status: body.status === "inactive" ? "inactive" : "active",
   };
-  const db = readDB();
+  const db = await readDB();
   db.packages.push(pkg);
   logActivity(db, admin.id, "create_package", "packages", pkg.id,
     `Admin membuat paket ${pkg.name} (${pkg.durationDays} hari, Rp${pkg.price})`);
-  writeDB(db);
+  await writeDB(db);
   return NextResponse.json({ ok: true, package: pkg }, { status: 201 });
 }

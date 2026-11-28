@@ -3,8 +3,8 @@ import { readDB } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminTemplatesPage() {
-  const db = readDB();
+export default async function AdminTemplatesPage() {
+  const db = await readDB();
   const rows: AdminTemplateRow[] = db.templates.map((t) => ({
     id: t.id,
     name: t.name,

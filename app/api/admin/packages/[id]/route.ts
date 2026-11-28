@@ -11,7 +11,7 @@ export async function PATCH(
   if (error) return error;
   const { id } = await params;
   const body = await req.json().catch(() => ({}));
-  const db = readDB();
+  const db = await readDB();
   const pkg = db.packages.find((p) => p.id === id);
   if (!pkg) return NextResponse.json({ error: "Paket tidak ditemukan." }, { status: 404 });
 
@@ -40,7 +40,7 @@ export async function PATCH(
 
   logActivity(db, admin.id, "update_package", "packages", pkg.id,
     `Admin mengubah paket ${pkg.name} (${pkg.durationDays} hari, Rp${pkg.price}, ${pkg.status})`);
-  writeDB(db);
+  await writeDB(db);
   return NextResponse.json({ ok: true, package: pkg });
 }
 
@@ -53,7 +53,7 @@ export async function DELETE(
   const { user: admin, error } = await requireAdmin();
   if (error) return error;
   const { id } = await params;
-  const db = readDB();
+  const db = await readDB();
   const idx = db.packages.findIndex((p) => p.id === id);
   if (idx === -1) return NextResponse.json({ error: "Paket tidak ditemukan." }, { status: 404 });
   const used = db.orders.some((o) => o.items.some((i) => i.packageId === id));
@@ -66,6 +66,6 @@ export async function DELETE(
   const [removed] = db.packages.splice(idx, 1);
   logActivity(db, admin.id, "delete_package", "packages", removed.id,
     `Admin menghapus paket ${removed.name}`);
-  writeDB(db);
+  await writeDB(db);
   return NextResponse.json({ ok: true });
 }

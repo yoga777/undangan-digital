@@ -17,7 +17,7 @@ export default async function EditInvitationPage({
   if (!user) redirect("/login");
   const { id } = await params;
   const sp = await searchParams;
-  const db = readDB();
+  const db = await readDB();
   const inv = db.invitations.find((i) => i.id === id);
   if (!inv) notFound();
   if (inv.userId !== user.id && user.role !== "admin") {

@@ -3,8 +3,8 @@ import { readDB } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminOrdersPage() {
-  const db = readDB();
+export default async function AdminOrdersPage() {
+  const db = await readDB();
   const rows: AdminOrderRow[] = db.orders.map((o) => {
     const item = o.items[0];
     const pkg = item ? db.packages.find((p) => p.id === item.packageId) : undefined;

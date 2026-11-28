@@ -3,8 +3,8 @@ import { readDB } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminPackagesPage() {
-  const db = readDB();
+export default async function AdminPackagesPage() {
+  const db = await readDB();
   const rows: AdminPackageRow[] = db.packages.map((p) => ({
     id: p.id,
     name: p.name,

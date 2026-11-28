@@ -6,7 +6,7 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
   const email = String(body.email ?? "").trim().toLowerCase();
   const password = String(body.password ?? "");
-  const db = readDB();
+  const db = await readDB();
   const user = db.users.find((u) => u.email === email);
   if (!user || user.status !== "active" || !verifyPassword(password, user.passwordHash)) {
     return NextResponse.json({ error: "Email atau password salah." }, { status: 401 });

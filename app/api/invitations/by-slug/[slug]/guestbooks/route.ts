@@ -8,7 +8,7 @@ export async function GET(
   { params }: { params: Promise<{ slug: string }> }
 ) {
   const { slug } = await params;
-  const db = readDB();
+  const db = await readDB();
   const inv = db.invitations.find((i) => i.slug === slug);
   if (!inv || !isPubliclyVisible(inv)) {
     return NextResponse.json({ error: "Undangan tidak tersedia." }, { status: 404 });

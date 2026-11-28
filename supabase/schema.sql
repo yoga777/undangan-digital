@@ -257,3 +257,18 @@ insert into public.packages (name, description, duration_days, price, features) 
   ('Standard', 'Akses undangan selama 90 hari',  90,  99000,  '["1 undangan","Semua fitur editor","RSVP & buku tamu","Amplop digital"]'::jsonb),
   ('Premium',  'Akses undangan selama 180 hari', 180, 149000, '["1 undangan","Semua fitur editor","RSVP & buku tamu","Amplop digital","Musik latar"]'::jsonb)
 on conflict do nothing;
+
+-- ============================================================================
+-- PENYIMPAN STATE APLIKASI (lib/store.ts — mode Supabase)
+-- Seluruh state aplikasi (users, invitations, orders, rsvps, guests, dst.)
+-- disimpan sebagai SATU baris JSONB (id = 1) dan dibaca/ditulis lib/store.ts
+-- lewat REST PostgREST memakai service role key. RLS aktif TANPA policy
+-- publik: anon/authenticated tidak bisa mengakses tabel ini sama sekali,
+-- sedangkan service role melewati RLS. Konkurensi bersifat last-write-wins.
+-- ============================================================================
+create table if not exists public.app_state (
+  id integer primary key,
+  data jsonb not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.app_state enable row level security;

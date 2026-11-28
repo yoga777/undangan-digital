@@ -11,7 +11,7 @@ export async function PATCH(
   if (error) return error;
   const { id } = await params;
   const body = await req.json().catch(() => ({}));
-  const db = readDB();
+  const db = await readDB();
   const cat = db.categories.find((c) => c.id === id);
   if (!cat) return NextResponse.json({ error: "Kategori tidak ditemukan." }, { status: 404 });
   if (typeof body.name === "string" && body.name.trim()) cat.name = body.name.trim();
@@ -19,7 +19,7 @@ export async function PATCH(
   if (body.status === "active" || body.status === "inactive") cat.status = body.status;
   logActivity(db, admin.id, "update_category", "categories", cat.id,
     `Admin mengubah kategori ${cat.name}`);
-  writeDB(db);
+  await writeDB(db);
   return NextResponse.json({ ok: true, category: cat });
 }
 
@@ -31,7 +31,7 @@ export async function DELETE(
   const { user: admin, error } = await requireAdmin();
   if (error) return error;
   const { id } = await params;
-  const db = readDB();
+  const db = await readDB();
   const idx = db.categories.findIndex((c) => c.id === id);
   if (idx === -1) return NextResponse.json({ error: "Kategori tidak ditemukan." }, { status: 404 });
   const used = db.templates.filter((t) => t.categoryId === id).length;
@@ -44,6 +44,6 @@ export async function DELETE(
   const [removed] = db.categories.splice(idx, 1);
   logActivity(db, admin.id, "delete_category", "categories", removed.id,
     `Admin menghapus kategori ${removed.name}`);
-  writeDB(db);
+  await writeDB(db);
   return NextResponse.json({ ok: true });
 }

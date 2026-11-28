@@ -15,7 +15,7 @@ export async function POST(
   if (!guestName) {
     return NextResponse.json({ error: "Nama wajib diisi." }, { status: 400 });
   }
-  const db = readDB();
+  const db = await readDB();
   const inv = db.invitations.find((i) => i.slug === slug);
   if (!inv || !isPubliclyVisible(inv)) {
     return NextResponse.json({ error: "Undangan tidak tersedia." }, { status: 404 });
@@ -42,6 +42,6 @@ export async function POST(
       createdAt: now,
     });
   }
-  writeDB(db);
+  await writeDB(db);
   return NextResponse.json({ ok: true });
 }

@@ -22,7 +22,7 @@ export async function POST(req: Request) {
   if (!name) return NextResponse.json({ error: "Nama template wajib diisi." }, { status: 400 });
   if (!categoryId) return NextResponse.json({ error: "Kategori wajib dipilih." }, { status: 400 });
 
-  const db = readDB();
+  const db = await readDB();
   if (!db.categories.some((c) => c.id === categoryId)) {
     return NextResponse.json({ error: "Kategori tidak ditemukan." }, { status: 400 });
   }
@@ -62,6 +62,6 @@ export async function POST(req: Request) {
   db.templates.push(tpl);
   logActivity(db, admin.id, "create_template", "templates", tpl.id,
     `Admin membuat template ${tpl.name} (status ${tpl.status})`);
-  writeDB(db);
+  await writeDB(db);
   return NextResponse.json({ ok: true, template: tpl }, { status: 201 });
 }

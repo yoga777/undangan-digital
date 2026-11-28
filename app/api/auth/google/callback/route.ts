@@ -55,7 +55,7 @@ export async function GET(req: Request) {
     const email = String(info.email ?? "").trim().toLowerCase();
     if (!email) return fail("Akun Google tidak memiliki email.");
 
-    const db = readDB();
+    const db = await readDB();
     let user = db.users.find((u) => u.email === email);
     if (!user) {
       user = {
@@ -81,7 +81,7 @@ export async function GET(req: Request) {
       user.verifyTokenExpiresAt = null;
       logActivity(db, user.id, "verify_email_google", "users", user.id, `Email terverifikasi via Google: ${email}`);
     }
-    writeDB(db);
+    await writeDB(db);
     await createSession(user.id);
     return NextResponse.redirect(`${base}${user.role === "admin" ? "/admin" : "/dashboard"}`);
   } catch (e) {

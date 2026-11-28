@@ -12,7 +12,7 @@ export async function PATCH(
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Silakan login dulu." }, { status: 401 });
   const { id } = await params;
-  const db = readDB();
+  const db = await readDB();
   const inv = db.invitations.find((i) => i.id === id);
   if (!inv) return NextResponse.json({ error: "Undangan tidak ditemukan." }, { status: 404 });
   if (inv.userId !== user.id && user.role !== "admin") {
@@ -54,6 +54,6 @@ export async function PATCH(
   if (body.thankYouPhoto !== undefined) inv.thankYouPhoto = String(body.thankYouPhoto).slice(0, 500);
   inv.updatedAt = new Date().toISOString();
   logActivity(db, user.id, "edit", "invitations", inv.id, "Konten undangan diperbarui");
-  writeDB(db);
+  await writeDB(db);
   return NextResponse.json({ ok: true });
 }

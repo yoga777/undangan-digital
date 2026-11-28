@@ -13,7 +13,7 @@ export async function POST(
   const { slug } = await params;
   const body = await req.json().catch(() => ({}));
   const pin = String(body.pin ?? "").trim();
-  const db = readDB();
+  const db = await readDB();
   const inv = db.invitations.find((i) => i.slug === slug);
   if (!inv || !isPubliclyVisible(inv)) {
     return NextResponse.json({ error: "Undangan tidak tersedia." }, { status: 404 });

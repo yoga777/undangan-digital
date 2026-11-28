@@ -21,7 +21,7 @@ export async function POST(req: Request) {
       { status: 400 }
     );
   }
-  const db = readDB();
+  const db = await readDB();
   if (db.users.some((u) => u.email === email)) {
     return NextResponse.json({ error: "Email sudah terdaftar." }, { status: 409 });
   }
@@ -41,7 +41,7 @@ export async function POST(req: Request) {
   };
   db.users.push(user);
   logActivity(db, user.id, "register", "users", user.id, `Registrasi ${email} (menunggu verifikasi email)`);
-  writeDB(db);
+  await writeDB(db);
   const sent = await sendVerificationEmail(email, name, token);
   return NextResponse.json({
     ok: true,

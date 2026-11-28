@@ -3,8 +3,8 @@ import { effectiveStatus, readDB } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminInvitationsPage() {
-  const db = readDB();
+export default async function AdminInvitationsPage() {
+  const db = await readDB();
   const rows: AdminInvitationRow[] = db.invitations.map((inv) => ({
     id: inv.id,
     name: inv.name,

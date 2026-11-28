@@ -16,7 +16,7 @@ export async function POST(
   }
   const { id } = await params;
   const body = await req.json().catch(() => ({}));
-  const db = readDB();
+  const db = await readDB();
   const inv = db.invitations.find((i) => i.id === id);
   if (!inv) return NextResponse.json({ error: "Undangan tidak ditemukan." }, { status: 404 });
 
@@ -59,7 +59,7 @@ export async function POST(
     db.extensions = db.extensions.filter((e) => e.invitationId !== inv.id);
     logActivity(db, user.id, "delete", "invitations", inv.id,
       `Admin menghapus undangan ${slug}`);
-    writeDB(db);
+    await writeDB(db);
     return NextResponse.json({ ok: true, deleted: true });
   } else {
     return NextResponse.json({ error: "Aksi tidak dikenal." }, { status: 400 });
@@ -67,6 +67,6 @@ export async function POST(
   inv.updatedAt = now.toISOString();
   logActivity(db, user.id, String(body.action), "invitations", inv.id,
     `Admin ${body.action} undangan ${inv.slug}`);
-  writeDB(db);
+  await writeDB(db);
   return NextResponse.json({ ok: true, status: inv.status, expiredAt: inv.expiredAt });
 }

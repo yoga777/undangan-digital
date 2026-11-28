@@ -12,7 +12,7 @@ export async function GET(
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Silakan login dulu." }, { status: 401 });
   const { id, guestId } = await params;
-  const db = readDB();
+  const db = await readDB();
   const inv = db.invitations.find((i) => i.id === id);
   if (!inv) return NextResponse.json({ error: "Undangan tidak ditemukan." }, { status: 404 });
   if (inv.userId !== user.id && user.role !== "admin") {

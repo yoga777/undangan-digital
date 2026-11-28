@@ -7,7 +7,7 @@ import { logActivity, readDB, writeDB } from "@/lib/store";
 async function loadOwnedGuest(id: string, guestId: string) {
   const user = await getCurrentUser();
   if (!user) return { error: NextResponse.json({ error: "Silakan login dulu." }, { status: 401 }) };
-  const db = readDB();
+  const db = await readDB();
   const inv = db.invitations.find((i) => i.id === id);
   if (!inv) return { error: NextResponse.json({ error: "Undangan tidak ditemukan." }, { status: 404 }) };
   if (inv.userId !== user.id && user.role !== "admin") {
@@ -27,7 +27,7 @@ export async function DELETE(
   if ("error" in ctx) return ctx.error;
   ctx.db.guests = ctx.db.guests.filter((g) => g.id !== guestId);
   logActivity(ctx.db, ctx.user.id, "hapus_tamu", "guests", id, `Tamu ${ctx.guest.name} dihapus`);
-  writeDB(ctx.db);
+  await writeDB(ctx.db);
   return NextResponse.json({ ok: true });
 }
 
@@ -42,7 +42,7 @@ export async function POST(
   if (!alreadyCheckedIn) {
     ctx.guest.checkedInAt = new Date().toISOString();
     logActivity(ctx.db, ctx.user.id, "checkin_manual", "guests", id, `Check-in manual: ${ctx.guest.name}`);
-    writeDB(ctx.db);
+    await writeDB(ctx.db);
   }
   return NextResponse.json({
     ok: true,

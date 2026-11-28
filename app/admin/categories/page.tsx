@@ -3,8 +3,8 @@ import { readDB } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminCategoriesPage() {
-  const db = readDB();
+export default async function AdminCategoriesPage() {
+  const db = await readDB();
   const rows: AdminCategoryRow[] = db.categories.map((c) => ({
     id: c.id,
     name: c.name,

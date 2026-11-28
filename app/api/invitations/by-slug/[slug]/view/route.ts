@@ -13,7 +13,7 @@ export async function POST(
   const { slug } = await params;
   const body = await req.json().catch(() => ({}));
   const guestName = String(body.guestName ?? "").trim().slice(0, 80);
-  const db = readDB();
+  const db = await readDB();
   const inv = db.invitations.find((i) => i.slug === slug);
   if (!inv || !isPubliclyVisible(inv)) {
     return NextResponse.json({ error: "Undangan tidak tersedia." }, { status: 404 });
@@ -28,6 +28,6 @@ export async function POST(
   });
   // Jaga ukuran koleksi demo tetap wajar.
   if (db.guestViews.length > 5000) db.guestViews = db.guestViews.slice(0, 5000);
-  writeDB(db);
+  await writeDB(db);
   return NextResponse.json({ ok: true });
 }

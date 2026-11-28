@@ -10,7 +10,7 @@ export async function POST(
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Silakan login dulu." }, { status: 401 });
   const { id } = await params;
-  const db = readDB();
+  const db = await readDB();
   const inv = db.invitations.find((i) => i.id === id);
   if (!inv) return NextResponse.json({ error: "Undangan tidak ditemukan." }, { status: 404 });
   if (inv.userId !== user.id && user.role !== "admin") {
@@ -28,6 +28,6 @@ export async function POST(
   inv.updatedAt = new Date().toISOString();
   logActivity(db, user.id, published ? "publish" : "unpublish", "invitations", inv.id,
     `Undangan ${published ? "dipublikasikan" : "dibatalkan publikasinya"}`);
-  writeDB(db);
+  await writeDB(db);
   return NextResponse.json({ ok: true, published });
 }

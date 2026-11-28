@@ -10,9 +10,11 @@ export default async function Navbar() {
   const user = await getCurrentUser();
   return (
     <header className="sticky top-0 z-40 border-b border-stone-200 bg-cream/95 backdrop-blur dark:border-slate-700 dark:bg-slate-900/95">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-        <Logo />
-        <nav className="flex items-center gap-2 text-sm sm:gap-4">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-2 sm:px-4">
+        <span className="shrink-0 max-[479px]:[&_a]:gap-1 max-[479px]:[&_img]:h-auto max-[479px]:[&_img]:w-[22px] max-[479px]:[&_span]:text-[15px] max-[479px]:[&_span]:tracking-normal">
+          <Logo />
+        </span>
+        <nav className="flex items-center gap-0.5 text-sm sm:gap-4">
           <Link href="/#katalog" className="hidden text-stone-600 hover:text-ink dark:text-slate-300 dark:hover:text-white sm:inline">
             Katalog
           </Link>
@@ -24,14 +26,14 @@ export default async function Navbar() {
               {user.role === "admin" && (
                 <Link
                   href="/admin"
-                  className="rounded-full border border-gold px-3 py-1.5 font-medium text-gold hover:bg-gold hover:text-white"
+                  className="rounded-full border border-gold px-1.5 py-1.5 text-xs font-medium text-gold hover:bg-gold hover:text-white min-[480px]:text-[13px] sm:px-3 sm:text-sm"
                 >
                   Admin
                 </Link>
               )}
               <Link
                 href="/dashboard"
-                className="rounded-full bg-ink px-3 py-1.5 font-medium text-white hover:bg-stone-700"
+                className="rounded-full bg-ink px-1.5 py-1.5 text-xs font-medium text-white hover:bg-stone-700 min-[480px]:text-[13px] sm:px-3 sm:text-sm"
               >
                 Dashboard
               </Link>
@@ -39,12 +41,12 @@ export default async function Navbar() {
             </>
           ) : (
             <>
-              <Link href="/login" className="px-2 py-1.5 text-stone-600 hover:text-ink dark:text-slate-300 dark:hover:text-white">
+              <Link href="/login" className="px-1.5 py-1.5 text-xs text-stone-600 hover:text-ink dark:text-slate-300 dark:hover:text-white min-[480px]:text-[13px] sm:px-3 sm:text-sm">
                 Masuk
               </Link>
               <Link
                 href="/register"
-                className="rounded-full bg-gold px-3 py-1.5 font-medium text-white hover:opacity-90"
+                className="rounded-full bg-gold px-1.5 py-1.5 text-xs font-medium text-white hover:opacity-90 min-[480px]:text-[13px] sm:px-3 sm:text-sm"
               >
                 Daftar
               </Link>

@@ -15,7 +15,7 @@ export default async function PaymentPage({
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   const { orderId } = await params;
-  const db = readDB();
+  const db = await readDB();
   const order = db.orders.find((o) => o.id === orderId && (o.userId === user.id || user.role === "admin"));
   if (!order) notFound();
   const item = order.items[0];

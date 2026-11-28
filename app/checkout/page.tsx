@@ -14,7 +14,7 @@ export default async function CheckoutPage({
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   const sp = await searchParams;
-  const db = readDB();
+  const db = await readDB();
   const packages = db.packages.filter((p) => p.status === "active");
 
   // Fase A — aktivasi draft gratis: pilih paket untuk mengaktifkan draft.

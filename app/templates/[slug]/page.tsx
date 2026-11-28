@@ -72,7 +72,7 @@ export default async function TemplatePreviewPage({
 }) {
   const { slug } = await params;
   const sp = await searchParams;
-  const db = readDB();
+  const db = await readDB();
   const template = db.templates.find((t) => t.slug === slug && t.status === "published");
   if (!template) notFound();
   const category = db.categories.find((c) => c.id === template.categoryId);

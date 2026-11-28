@@ -20,7 +20,7 @@ export async function PATCH(
   if (error) return error;
   const { id } = await params;
   const body = await req.json().catch(() => ({}));
-  const db = readDB();
+  const db = await readDB();
   const tpl = db.templates.find((t) => t.id === id);
   if (!tpl) return NextResponse.json({ error: "Template tidak ditemukan." }, { status: 404 });
 
@@ -47,7 +47,7 @@ export async function PATCH(
   }
   logActivity(db, admin.id, "update_template", "templates", tpl.id,
     `Admin mengubah template ${tpl.name} (status ${tpl.status})`);
-  writeDB(db);
+  await writeDB(db);
   return NextResponse.json({ ok: true, template: tpl });
 }
 
@@ -60,7 +60,7 @@ export async function DELETE(
   const { user: admin, error } = await requireAdmin();
   if (error) return error;
   const { id } = await params;
-  const db = readDB();
+  const db = await readDB();
   const idx = db.templates.findIndex((t) => t.id === id);
   if (idx === -1) return NextResponse.json({ error: "Template tidak ditemukan." }, { status: 404 });
   const used = db.invitations.filter((i) => i.templateId === id).length;
@@ -73,6 +73,6 @@ export async function DELETE(
   const [removed] = db.templates.splice(idx, 1);
   logActivity(db, admin.id, "delete_template", "templates", removed.id,
     `Admin menghapus template ${removed.name}`);
-  writeDB(db);
+  await writeDB(db);
   return NextResponse.json({ ok: true });
 }

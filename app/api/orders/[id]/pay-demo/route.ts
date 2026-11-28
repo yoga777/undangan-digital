@@ -21,7 +21,7 @@ export async function POST(
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Silakan login dulu." }, { status: 401 });
   const { id } = await params;
-  const db = readDB();
+  const db = await readDB();
   const order = db.orders.find((o) => o.id === id);
   if (!order) return NextResponse.json({ error: "Order tidak ditemukan." }, { status: 404 });
   if (order.userId !== user.id && user.role !== "admin") {
@@ -33,6 +33,6 @@ export async function POST(
   if (new Date(order.expiredAt) < new Date()) {
     return NextResponse.json({ error: "Invoice sudah kedaluwarsa." }, { status: 400 });
   }
-  const { invitationId } = activateOrder(order.id);
+  const { invitationId } = await activateOrder(order.id);
   return NextResponse.json({ ok: true, invitationId, simulated: true });
 }

@@ -19,7 +19,7 @@ export async function POST(
   const { id } = await params;
   const body = await req.json().catch(() => ({}));
 
-  const db = readDB();
+  const db = await readDB();
   const order = db.orders.find((o) => o.id === id);
   if (!order) return NextResponse.json({ error: "Transaksi tidak ditemukan." }, { status: 404 });
 
@@ -34,11 +34,11 @@ export async function POST(
       );
     }
     // Aktivasi lewat jalur resmi (fungsi ini me-load & menyimpan DB sendiri).
-    const result = activateOrder(order.id);
-    const db2 = readDB();
+    const result = await activateOrder(order.id);
+    const db2 = await readDB();
     logActivity(db2, admin.id, "mark_paid", "orders", order.id,
       `Admin memverifikasi manual order ${order.orderNumber} sebagai LUNAS; aktivasi undangan ${result.invitationId ?? "-"}`);
-    writeDB(db2);
+    await writeDB(db2);
     return NextResponse.json({ ok: true, status: "paid", invitationId: result.invitationId });
   }
 
@@ -52,7 +52,7 @@ export async function POST(
     order.status = "cancelled";
     logActivity(db, admin.id, "cancel_order", "orders", order.id,
       `Admin membatalkan order ${order.orderNumber}`);
-    writeDB(db);
+    await writeDB(db);
     return NextResponse.json({ ok: true, status: order.status });
   }
 
@@ -68,7 +68,7 @@ export async function POST(
     if (payment) payment.status = "failed";
     logActivity(db, admin.id, "refund_order", "orders", order.id,
       `Admin menandai order ${order.orderNumber} sebagai REFUND`);
-    writeDB(db);
+    await writeDB(db);
     return NextResponse.json({ ok: true, status: order.status });
   }
 

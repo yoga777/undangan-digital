@@ -20,7 +20,7 @@ const statusLabel: Record<string, string> = {
 export default async function DashboardPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  const db = readDB();
+  const db = await readDB();
   const myInvitations = db.invitations.filter((i) => i.userId === user.id);
   const myOrders = db.orders.filter((o) => o.userId === user.id);
   const active = myInvitations.filter((i) => effectiveStatus(i) === "active").length;

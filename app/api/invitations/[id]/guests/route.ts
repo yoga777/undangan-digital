@@ -9,7 +9,7 @@ import type { InvitationGuest } from "@/lib/types";
 async function loadOwnedInvitation(id: string) {
   const user = await getCurrentUser();
   if (!user) return { error: NextResponse.json({ error: "Silakan login dulu." }, { status: 401 }) };
-  const db = readDB();
+  const db = await readDB();
   const inv = db.invitations.find((i) => i.id === id);
   if (!inv) return { error: NextResponse.json({ error: "Undangan tidak ditemukan." }, { status: 404 }) };
   if (inv.userId !== user.id && user.role !== "admin") {
@@ -79,6 +79,6 @@ export async function POST(
   });
   db.guests.push(...created);
   logActivity(db, user.id, "tambah_tamu", "guests", inv.id, `${created.length} tamu ditambahkan`);
-  writeDB(db);
+  await writeDB(db);
   return NextResponse.json({ ok: true, guests: created });
 }
