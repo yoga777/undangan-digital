@@ -3,7 +3,9 @@
 import { useState } from "react";
 import type { Invitation, InvitationTemplate } from "@/lib/types";
 import { formatDateID } from "@/lib/format";
+import { googleCalendarUrl } from "@/lib/calendar";
 import Countdown from "./Countdown";
+import CopyButton from "./CopyButton";
 import RsvpForm from "./RsvpForm";
 
 // Renderer halaman undangan — dipakai untuk halaman publik DAN preview
@@ -127,22 +129,45 @@ export default function PublicInvitation({
             <Heading>Save The Date</Heading>
             <div className="grid gap-4 sm:grid-cols-2">
               {[
-                { title: "Akad Nikah", date: c.akadDate, time: c.akadTime, venue: c.akadVenue, address: c.akadAddress, maps: c.akadMapsUrl },
-                { title: "Resepsi", date: c.receptionDate, time: c.receptionTime, venue: c.receptionVenue, address: c.receptionAddress, maps: c.receptionMapsUrl },
-              ].map((ev, i) => (
+                { kind: "akad" as const, title: "Akad Nikah", date: c.akadDate, time: c.akadTime, venue: c.akadVenue, address: c.akadAddress, maps: c.akadMapsUrl },
+                { kind: "resepsi" as const, title: "Resepsi", date: c.receptionDate, time: c.receptionTime, venue: c.receptionVenue, address: c.receptionAddress, maps: c.receptionMapsUrl },
+              ].map((ev, i) => {
+                const gcal = ev.date
+                  ? googleCalendarUrl({
+                      title: `${ev.title} — ${coupleTitle}`,
+                      date: ev.date,
+                      time: ev.time,
+                      location: [ev.venue, ev.address].filter(Boolean).join(", "),
+                      details: `Undangan pernikahan ${coupleTitle}`,
+                    })
+                  : null;
+                return (
                 <div key={i} className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
                   <h3 className="font-display text-xl" style={{ color: primary }}>{ev.title}</h3>
                   <p className="mt-3 font-medium">{ev.date ? formatDateID(ev.date) : "-"}</p>
                   <p className="text-sm text-stone-500">{ev.time}</p>
                   <p className="mt-3 font-medium">{ev.venue}</p>
                   <p className="text-sm text-stone-500">{ev.address}</p>
-                  {ev.maps && (
-                    <a href={ev.maps} target="_blank" rel="noreferrer" className="mt-4 inline-block rounded-full border px-4 py-2 text-sm font-medium" style={{ borderColor: primary, color: primary }}>
-                      Lihat Lokasi (Google Maps)
-                    </a>
-                  )}
+                  <div className="mt-4 flex flex-wrap justify-center gap-2">
+                    {ev.maps && (
+                      <a href={ev.maps} target="_blank" rel="noreferrer" className="inline-block rounded-full border px-4 py-2 text-sm font-medium" style={{ borderColor: primary, color: primary }}>
+                        Lihat Lokasi (Google Maps)
+                      </a>
+                    )}
+                    {gcal && (
+                      <a href={gcal} target="_blank" rel="noreferrer" className="inline-block rounded-full border px-4 py-2 text-sm font-medium" style={{ borderColor: primary, color: primary }}>
+                        Tambah ke Kalender
+                      </a>
+                    )}
+                    {interactive && ev.date && (
+                      <a href={`/api/invitations/by-slug/${invitation.slug}/calendar?event=${ev.kind}`} className="inline-block rounded-full border px-4 py-2 text-sm font-medium" style={{ borderColor: primary, color: primary }}>
+                        Unduh .ics
+                      </a>
+                    )}
+                  </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </Section>
 
@@ -185,6 +210,7 @@ export default function PublicInvitation({
                     <p className="font-display text-lg">{b.bank}</p>
                     <p className="mt-1 text-xl font-semibold tracking-wider">{b.number}</p>
                     <p className="text-sm text-stone-500">a.n. {b.holder}</p>
+                    <CopyButton text={b.number} color={primary} />
                   </div>
                 ))}
               </div>

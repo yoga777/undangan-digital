@@ -35,6 +35,10 @@ export default function EditorForm({
   const [name, setName] = useState(invitation.name);
   const [content, setContent] = useState(invitation.content);
   const [design, setDesign] = useState(invitation.design);
+  const [pin, setPin] = useState(invitation.pin ?? "");
+  const [thankYouEnabled, setThankYouEnabled] = useState(invitation.thankYouEnabled ?? false);
+  const [thankYouMessage, setThankYouMessage] = useState(invitation.thankYouMessage ?? "");
+  const [thankYouPhoto, setThankYouPhoto] = useState(invitation.thankYouPhoto ?? "");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -49,7 +53,15 @@ export default function EditorForm({
     const res = await fetch(`/api/invitations/${invitation.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, content, design }),
+      body: JSON.stringify({
+        name,
+        content,
+        design,
+        pin: pin.trim(),
+        thankYouEnabled,
+        thankYouMessage,
+        thankYouPhoto,
+      }),
     });
     const data = await res.json().catch(() => ({}));
     setSaving(false);
@@ -168,6 +180,58 @@ export default function EditorForm({
         <button type="button" className="rounded-full border border-stone-300 px-4 py-2 text-sm" onClick={() => set("bankAccounts", [...content.bankAccounts, { bank: "", number: "", holder: "" }])}>
           + Tambah Rekening
         </button>
+      </div>
+
+      <SectionTitle>Privasi (PIN) & Ucapan Terima Kasih</SectionTitle>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="PIN Undangan Privat (opsional, 4–6 digit)">
+          <input
+            className={inputCls}
+            value={pin}
+            onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
+            inputMode="numeric"
+            placeholder="Kosongkan bila tanpa PIN"
+          />
+        </Field>
+        <div className="flex items-end pb-2">
+          <p className="text-xs leading-relaxed text-stone-500">
+            Bila PIN dipasang, tautan umum undangan meminta PIN sebelum terbuka.
+            Tautan per-tamu dari panel Bagikan di Dashboard tetap langsung
+            terbuka tanpa PIN.
+          </p>
+        </div>
+      </div>
+      <div className="mt-4 rounded-xl border border-stone-200 bg-white p-4">
+        <label className="flex cursor-pointer items-center gap-3 text-sm font-medium">
+          <input
+            type="checkbox"
+            checked={thankYouEnabled}
+            onChange={(e) => setThankYouEnabled(e.target.checked)}
+            className="h-4 w-4"
+          />
+          Aktifkan Mode Terima Kasih (tampil setelah acara selesai)
+        </label>
+        <p className="mt-1 text-xs text-stone-500">
+          Saat aktif, halaman publik menampilkan ucapan terima kasih ini
+          menggantikan isi undangan (tamu masih bisa membuka undangan lewat
+          tautan “Lihat undangan”).
+        </p>
+        {thankYouEnabled && (
+          <div className="mt-4 grid gap-4">
+            <Field label="Pesan Terima Kasih">
+              <textarea
+                className={inputCls}
+                rows={4}
+                value={thankYouMessage}
+                onChange={(e) => setThankYouMessage(e.target.value)}
+                placeholder="Terima kasih atas kehadiran dan doa restu Bapak/Ibu/Saudara/i..."
+              />
+            </Field>
+            <Field label="URL Foto Terima Kasih (opsional)">
+              <input className={inputCls} value={thankYouPhoto} onChange={(e) => setThankYouPhoto(e.target.value)} placeholder="https://..." />
+            </Field>
+          </div>
+        )}
       </div>
 
       <SectionTitle>Desain</SectionTitle>

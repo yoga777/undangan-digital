@@ -33,6 +33,25 @@ export async function PATCH(
   if (body.design) {
     inv.design = { ...inv.design, ...body.design };
   }
+  // Fase B — PIN privat: string kosong/null menghapus PIN; selain itu wajib
+  // 4–6 digit angka.
+  if (body.pin !== undefined) {
+    const pin = body.pin === null ? "" : String(body.pin).trim();
+    if (pin === "") {
+      inv.pin = null;
+    } else if (/^\d{4,6}$/.test(pin)) {
+      inv.pin = pin;
+    } else {
+      return NextResponse.json(
+        { error: "PIN harus berupa 4–6 digit angka (atau kosongkan untuk menonaktifkan)." },
+        { status: 400 }
+      );
+    }
+  }
+  // Fase B — mode ucapan terima kasih.
+  if (body.thankYouEnabled !== undefined) inv.thankYouEnabled = Boolean(body.thankYouEnabled);
+  if (body.thankYouMessage !== undefined) inv.thankYouMessage = String(body.thankYouMessage).slice(0, 1000);
+  if (body.thankYouPhoto !== undefined) inv.thankYouPhoto = String(body.thankYouPhoto).slice(0, 500);
   inv.updatedAt = new Date().toISOString();
   logActivity(db, user.id, "edit", "invitations", inv.id, "Konten undangan diperbarui");
   writeDB(db);

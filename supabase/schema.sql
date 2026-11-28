@@ -77,7 +77,7 @@ create table if not exists public.order_items (
   order_id uuid not null references public.orders(id) on delete cascade,
   template_id uuid references public.invitation_templates(id) on delete set null,
   package_id uuid references public.packages(id) on delete set null,
-  kind text not null default 'new' check (kind in ('new','extension')),
+  kind text not null default 'new' check (kind in ('new','extension','activation')),
   invitation_id uuid, -- diisi untuk perpanjangan; FK ditambahkan di bawah
   price numeric(12,0) not null,
   duration_days int not null
@@ -106,13 +106,34 @@ create table if not exists public.invitations (
   name text not null,
   slug text not null unique,
   status text not null default 'pending_payment'
-    check (status in ('pending_payment','active','expired','suspended','archived')),
+    check (status in ('draft','pending_payment','active','expired','suspended','archived')),
   published boolean not null default false, -- TERPISAH dari status masa aktif
   started_at timestamptz,
   expired_at timestamptz,
+  -- Fase B: PIN privat (null = tanpa PIN) & mode ucapan terima kasih
+  pin text check (pin is null or pin ~ '^[0-9]{4,6}$'),
+  thank_you_enabled boolean not null default false,
+  thank_you_message text not null default '',
+  thank_you_photo text not null default '',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Fase A+B (idempoten untuk database yang sudah terlanjur dibuat):
+alter table public.invitations
+  drop constraint if exists invitations_status_check;
+alter table public.invitations
+  add constraint invitations_status_check
+  check (status in ('draft','pending_payment','active','expired','suspended','archived'));
+alter table public.invitations add column if not exists pin text;
+alter table public.invitations add column if not exists thank_you_enabled boolean not null default false;
+alter table public.invitations add column if not exists thank_you_message text not null default '';
+alter table public.invitations add column if not exists thank_you_photo text not null default '';
+alter table public.order_items
+  drop constraint if exists order_items_kind_check;
+alter table public.order_items
+  add constraint order_items_kind_check
+  check (kind in ('new','extension','activation'));
 
 alter table public.order_items
   add constraint order_items_invitation_fk
@@ -166,6 +187,15 @@ create table if not exists public.invitation_guestbooks (
   created_at timestamptz not null default now()
 );
 
+-- Fase B: lacak pembuka — catatan tamu membuka halaman publik undangan.
+create table if not exists public.guest_views (
+  id uuid primary key default gen_random_uuid(),
+  invitation_id uuid not null references public.invitations(id) on delete cascade,
+  guest_name text, -- dari parameter ?to= pada tautan per-tamu (nullable)
+  user_agent text,
+  created_at timestamptz not null default now()
+);
+
 -- -------------------------------------------------------------- supporting
 create table if not exists public.invitation_extensions (
   id uuid primary key default gen_random_uuid(),
@@ -199,6 +229,7 @@ create index if not exists idx_invitations_slug on public.invitations(slug);
 create index if not exists idx_orders_user on public.orders(user_id);
 create index if not exists idx_payments_order on public.payments(order_id);
 create index if not exists idx_rsvps_invitation on public.invitation_rsvps(invitation_id);
+create index if not exists idx_guest_views_invitation on public.guest_views(invitation_id);
 
 -- ============================================================================
 -- ROW LEVEL SECURITY (RLS) — catatan implementasi produksi:

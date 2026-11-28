@@ -142,6 +142,64 @@ saat pengujian lokal).
 | 14 | User tidak bisa akses undangan user lain | ✅ 403/404 di halaman & API (anti-IDOR) |
 | 15 | Riwayat transaksi & perubahan masa aktif | ✅ tabel orders/payments + invitation_extensions + activity_logs |
 
+## Fase A + B — Pengembangan ala Whizz Invite
+
+### Fase A — Konversi (coba dulu, bayar belakangan)
+
+- **Draft gratis (try-first):** user yang login dapat membuat undangan
+  berstatus `draft` dari template mana pun (tombol **Coba Gratis** di kartu
+  katalog & halaman tema, `POST /api/invitations/draft`) TANPA membayar.
+  Draft dapat diedit penuh di editor dan di-preview pemiliknya, tetapi
+  halaman publiknya menampilkan “Undangan Belum Aktif”. Tombol **Aktifkan**
+  di dashboard membuka checkout paket; pembayaran (demo/Midtrans)
+  mengaktifkan draft ITU melalui `activateOrder()` dengan item order
+  `kind: "activation"` (+ `invitationId`) — status menjadi `active`,
+  `started_at`/`expired_at` dihitung dari paket, konten hasil editan
+  dipertahankan, dan prosesnya idempoten. Alur beli langsung dan
+  perpanjangan (`kind: "new" | "extension"`) tetap berjalan seperti semula.
+- **Preview terpersonalisasi (“Pasang Nama Kalian”):** form nama pria &
+  wanita di katalog dan halaman tema; tautan preview membawa
+  `?pria=...&wanita=...` dan render preview mengganti nama + panggilan
+  mempelai contoh dengan nama pengunjung.
+- **Beranda ditata ulang** mengikuti urutan Whizz: Hero (CTA Coba Gratis) →
+  Tema Pilihan → “Semua Sudah Termasuk” (grid fitur + label paket) → Cara
+  Pesan 4 langkah → Testimoni (contoh pengguna demo, diberi label jujur) →
+  Paket & Harga + **tabel perbandingan fitur per paket** → FAQ akordeon →
+  CTA WhatsApp admin (seksi + tombol melayang). Nomor WA dari env
+  **`NEXT_PUBLIC_ADMIN_WA`** (default placeholder `6281234567890`).
+
+### Fase B — Fitur tamu & pemilik
+
+- **Salin amplop digital:** setiap rekening/e-wallet di halaman publik
+  punya tombol “Salin Nomor” dengan umpan balik “Tersalin!”.
+- **Tambah ke Kalender:** tombol Google Calendar + unduh `.ics`
+  (`GET /api/invitations/by-slug/[slug]/calendar?event=akad|resepsi`,
+  hanya untuk undangan published+aktif) di kartu Akad & Resepsi.
+- **Lacak pembuka:** halaman publik mencatat view (nama dari `?to=`,
+  waktu, user-agent) ke koleksi `guest_views` via
+  `POST /api/invitations/by-slug/[slug]/view`. Dashboard pemilik
+  menampilkan total dibuka + daftar tamu bernama yang sudah membuka
+  (terbaru 50) per undangan.
+- **PIN privat:** pemilik memasang PIN 4–6 digit di editor. Tautan umum
+  tanpa kunci menampilkan form PIN (konten TIDAK dirender server sebelum
+  lolos); PIN benar memasang cookie akses HMAC 24 jam. Panel **Bagikan ke
+  Tamu** di dashboard membuat tautan per-tamu `?to=Nama&k=<key>` — key
+  adalah HMAC atas ID undangan (`lib/guest.ts`, rahasia dari
+  `GUEST_KEY_SECRET`/`SESSION_SECRET`) sehingga tautan tamu melewati PIN.
+- **Ucapan terima kasih:** toggle “Mode Terima Kasih” + pesan & foto di
+  editor. Saat aktif, halaman publik menampilkan layar terima kasih
+  menggantikan isi undangan, dengan tautan “Lihat Undangan”
+  (`?lihat=undangan`) untuk tetap melihat undangan.
+- **Layar Ucapan:** `/invitation/[slug]/layar` — layar fullscreen gelap
+  untuk TV/proyektor yang menampilkan ucapan buku tamu bergantian dengan
+  fade dan polling ±15 detik (`GET .../guestbooks`). Tombol “Buka Layar
+  Ucapan” ada di dashboard pemilik.
+
+Skema Supabase diperbarui mengikuti perubahan ini: status `draft`,
+`order_items.kind = 'activation'`, kolom `pin`/`thank_you_*` di
+`invitations`, dan tabel `guest_views` (lihat `supabase/schema.sql`,
+termasuk blok `alter table` idempoten untuk database lama).
+
 ## Dashboard Admin (Sidebar + CRUD)
 
 Area admin berada di `/admin` dengan **layout sidebar sendiri** (desktop:
@@ -191,6 +249,8 @@ data/db.json    # data demo persisten (dibuat otomatis, jangan di-commit)
 
 ## Belum Termasuk (Fase 3+ PRD)
 
-Notifikasi WhatsApp/email, statistik pengunjung undangan, kupon/promo,
-upload file langsung (saat ini URL media), grafik pendapatan visual,
-dan migrasi data layer demo ke query Supabase sungguhan.
+Notifikasi WhatsApp/email, kupon/promo, QR check-in tamu, video YouTube
+di undangan, pustaka musik, multi-bahasa (EN/MS), Video Story, tema 3D
+interaktif (Fase C ala Whizz), upload file langsung (saat ini URL media),
+grafik pendapatan visual, dan migrasi data layer demo ke query Supabase
+sungguhan. (Statistik pembuka undangan sudah tersedia sejak Fase B.)
