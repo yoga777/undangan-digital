@@ -69,6 +69,8 @@
         "backgroundColor": "#FAF6EF",
         "textColor": "#2B2622",
         "displayFont": "Playfair Display",
+        "bodyFont": "Poppins",
+        "layout": "klasik",
         "accentLabel": "Emas Klasik"
       },
       "status": "published",
@@ -92,7 +94,9 @@
         "secondaryColor": "#8A8A86",
         "backgroundColor": "#FFFFFF",
         "textColor": "#262624",
-        "displayFont": "Cormorant Garamond",
+        "displayFont": "Montserrat",
+        "bodyFont": "Inter",
+        "layout": "modern",
         "accentLabel": "Putih Bersih"
       },
       "status": "published",
@@ -118,6 +122,8 @@
         "backgroundColor": "#F5F3EC",
         "textColor": "#2F332C",
         "displayFont": "Great Vibes",
+        "bodyFont": "Quicksand",
+        "layout": "botanikal",
         "accentLabel": "Sage Botanical"
       },
       "status": "published",
@@ -333,7 +339,7 @@
       },
       "design": {
         "primaryColor": "#4A4A48",
-        "displayFont": "Cormorant Garamond",
+        "displayFont": "Montserrat",
         "language": "id"
       },
       "createdAt": "2026-08-20T04:44:43.036Z",

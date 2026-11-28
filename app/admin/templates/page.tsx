@@ -16,6 +16,8 @@ export default async function AdminTemplatesPage() {
     features: t.features,
     primaryColor: t.config.primaryColor,
     displayFont: t.config.displayFont,
+    bodyFont: t.config.bodyFont,
+    layout: t.config.layout,
     status: t.status,
     usageCount: db.invitations.filter((i) => i.templateId === t.id).length,
   }));

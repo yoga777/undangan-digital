@@ -292,6 +292,8 @@ function seedDB(): DB {
           backgroundColor: "#FAF6EF",
           textColor: "#2B2622",
           displayFont: "Playfair Display",
+          bodyFont: "Poppins",
+          layout: "klasik",
           accentLabel: "Emas Klasik",
         },
         status: "published",
@@ -312,7 +314,9 @@ function seedDB(): DB {
           secondaryColor: "#8A8A86",
           backgroundColor: "#FFFFFF",
           textColor: "#262624",
-          displayFont: "Cormorant Garamond",
+          displayFont: "Montserrat",
+          bodyFont: "Inter",
+          layout: "modern",
           accentLabel: "Putih Bersih",
         },
         status: "published",
@@ -334,6 +338,8 @@ function seedDB(): DB {
           backgroundColor: "#F5F3EC",
           textColor: "#2F332C",
           displayFont: "Great Vibes",
+          bodyFont: "Quicksand",
+          layout: "botanikal",
           accentLabel: "Sage Botanical",
         },
         status: "published",
@@ -414,7 +420,7 @@ function seedDB(): DB {
           brideName: "Rina Amelia",
           brideNickname: "Rina",
         },
-        design: { primaryColor: "#4A4A48", displayFont: "Cormorant Garamond", language: "id" },
+        design: { primaryColor: "#4A4A48", displayFont: "Montserrat", language: "id" },
         createdAt: iso(plusDays(now, -100)),
         updatedAt: iso(plusDays(now, -10)),
       },
@@ -472,6 +478,18 @@ function normalizeDB(parsed: DB): DB {
     if (inv.content.musicRequest === undefined) inv.content.musicRequest = "";
     if (!inv.design) inv.design = { primaryColor: "#B08D57", displayFont: "Playfair Display", language: "id" };
     if (!["id", "en", "ms"].includes(inv.design.language)) inv.design.language = "id";
+  }
+  // Tema ber-layout: config template lama (sebelum ada layout/bodyFont)
+  // dilengkapi dari slug template agar renderer tidak menjumpai undefined.
+  const LAYOUT_BY_SLUG: Record<string, { layout: "klasik" | "modern" | "botanikal"; bodyFont: string }> = {
+    "elegan-gold": { layout: "klasik", bodyFont: "Poppins" },
+    "minimal-putih": { layout: "modern", bodyFont: "Inter" },
+    "rustic-botanical": { layout: "botanikal", bodyFont: "Quicksand" },
+  };
+  for (const tpl of parsed.templates ?? []) {
+    const guess = LAYOUT_BY_SLUG[tpl.slug] ?? { layout: "klasik" as const, bodyFont: "Poppins" };
+    if (!tpl.config.layout) tpl.config.layout = guess.layout;
+    if (!tpl.config.bodyFont) tpl.config.bodyFont = guess.bodyFont;
   }
   if (!Array.isArray(parsed.guestViews)) parsed.guestViews = [];
   // Fase C: koleksi tamu check-in. DB lama yang belum punya koleksi ini

@@ -8,7 +8,10 @@ const FONTS: TemplateConfig["displayFont"][] = [
   "Playfair Display",
   "Cormorant Garamond",
   "Great Vibes",
+  "Montserrat",
 ];
+const LAYOUTS: TemplateConfig["layout"][] = ["klasik", "modern", "botanikal"];
+const BODY_FONTS = ["Poppins", "Inter", "Quicksand", "Montserrat"];
 
 // POST /api/admin/templates — buat template baru.
 // Body: { name, categoryId, description?, thumbnail?, features?: string|string[],
@@ -35,6 +38,8 @@ export async function POST(req: Request) {
       ? body.features.split(",").map((f: string) => f.trim()).filter(Boolean)
       : [];
   const font = FONTS.includes(body.displayFont) ? body.displayFont : "Playfair Display";
+  const layout = LAYOUTS.includes(body.layout) ? body.layout : "klasik";
+  const bodyFont = BODY_FONTS.includes(body.bodyFont) ? body.bodyFont : "Poppins";
   const primaryColor =
     typeof body.primaryColor === "string" && /^#[0-9a-fA-F]{6}$/.test(body.primaryColor)
       ? body.primaryColor
@@ -54,6 +59,8 @@ export async function POST(req: Request) {
       backgroundColor: "#F7F9FC",
       textColor: "#2B2622",
       displayFont: font,
+      bodyFont,
+      layout,
       accentLabel: name.toUpperCase(),
     },
     status: body.status === "published" ? "published" : "draft",

@@ -16,6 +16,8 @@ export interface AdminTemplateRow {
   features: string[];
   primaryColor: string;
   displayFont: string;
+  bodyFont: string;
+  layout: string;
   status: string;
   usageCount: number;
 }
@@ -25,10 +27,17 @@ export interface CategoryOption {
   name: string;
 }
 
-const FONTS = ["Playfair Display", "Cormorant Garamond", "Great Vibes"];
+const FONTS = ["Playfair Display", "Cormorant Garamond", "Great Vibes", "Montserrat"];
+const BODY_FONTS = ["Poppins", "Inter", "Quicksand", "Montserrat"];
+const LAYOUTS = [
+  { value: "klasik", label: "Klasik (serif, rata tengah, ornamen)" },
+  { value: "modern", label: "Modern (sans, rata kiri, hairline)" },
+  { value: "botanikal", label: "Botanikal (script, ornamen daun)" },
+];
 const emptyForm = {
   name: "", categoryId: "", description: "", thumbnail: "", features: "",
-  primaryColor: "#2563EB", displayFont: "Playfair Display", status: "draft",
+  primaryColor: "#2563EB", displayFont: "Playfair Display", bodyFont: "Poppins",
+  layout: "klasik", status: "draft",
 };
 
 export default function TemplatesManager({
@@ -58,7 +67,8 @@ export default function TemplatesManager({
     setForm({
       name: t.name, categoryId: t.categoryId, description: t.description,
       thumbnail: t.thumbnail, features: t.features.join(", "),
-      primaryColor: t.primaryColor, displayFont: t.displayFont, status: t.status,
+      primaryColor: t.primaryColor, displayFont: t.displayFont, bodyFont: t.bodyFont,
+      layout: t.layout, status: t.status,
     });
     setModal({ mode: "edit", tpl: t });
     setError("");
@@ -141,7 +151,7 @@ export default function TemplatesManager({
                 <td className="px-4 py-3">{t.categoryName}</td>
                 <td className="px-4 py-3">
                   <span className="mr-2 inline-block h-3.5 w-3.5 rounded-full border border-stone-200 align-middle" style={{ backgroundColor: t.primaryColor }} />
-                  <span className="text-xs">{t.primaryColor} · {t.displayFont}</span>
+                  <span className="text-xs">{t.primaryColor} · {t.displayFont} · {t.layout}</span>
                 </td>
                 <td className="px-4 py-3">
                   <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${t.status === "published" ? "bg-emerald-50 text-emerald-700" : t.status === "archived" ? "bg-stone-100 text-stone-500" : "bg-amber-50 text-amber-700"}`}>
@@ -210,6 +220,20 @@ export default function TemplatesManager({
                 <option value="draft">Draft</option>
                 <option value="published">Terbit (muncul di katalog)</option>
                 <option value="archived">Arsip</option>
+              </select>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className={labelCls}>Layout Undangan</label>
+              <select value={form.layout} onChange={(e) => setForm({ ...form, layout: e.target.value })} className={inputCls}>
+                {LAYOUTS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className={labelCls}>Font Isi (Body)</label>
+              <select value={form.bodyFont} onChange={(e) => setForm({ ...form, bodyFont: e.target.value })} className={inputCls}>
+                {BODY_FONTS.map((f) => <option key={f} value={f}>{f}</option>)}
               </select>
             </div>
           </div>

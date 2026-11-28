@@ -3,7 +3,15 @@
 import { useState } from "react";
 
 // Fase B — tombol salin nomor rekening/e-wallet di Amplop Digital.
-export default function CopyButton({ text, color }: { text: string; color: string }) {
+export default function CopyButton({
+  text,
+  color,
+  className = "rounded-full",
+}: {
+  text: string;
+  color: string;
+  className?: string; // bentuk tombol per layout tema
+}) {
   const [copied, setCopied] = useState(false);
 
   async function copy() {
@@ -25,7 +33,7 @@ export default function CopyButton({ text, color }: { text: string; color: strin
   return (
     <button
       onClick={copy}
-      className="mt-3 rounded-full border px-4 py-1.5 text-xs font-semibold"
+      className={`mt-3 border px-4 py-1.5 text-xs font-semibold ${className}`}
       style={{ borderColor: color, color }}
     >
       {copied ? "✓ Tersalin!" : "Salin Nomor"}

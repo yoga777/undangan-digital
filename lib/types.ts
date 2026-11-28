@@ -42,12 +42,21 @@ export interface TemplateCategory {
   status: "active" | "inactive";
 }
 
+// Gaya layout undangan — tiap layout adalah struktur & karakter visual yang
+// berbeda nyata (bukan sekadar warna): klasik = serif anggun rata tengah
+// berornamen, modern = sans tegas rata kiri hairline, botanikal = script
+// lembut dengan ornamen daun.
+export type TemplateLayout = "klasik" | "modern" | "botanikal";
+
 export interface TemplateConfig {
   primaryColor: string;
   secondaryColor: string;
   backgroundColor: string;
   textColor: string;
-  displayFont: "Playfair Display" | "Cormorant Garamond" | "Great Vibes";
+  displayFont: "Playfair Display" | "Cormorant Garamond" | "Great Vibes" | "Montserrat";
+  // Font teks isi undangan (nama font Google Fonts, mis. "Poppins").
+  bodyFont: string;
+  layout: TemplateLayout;
   accentLabel: string;
 }
 

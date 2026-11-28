@@ -7,11 +7,17 @@ const FONTS: TemplateConfig["displayFont"][] = [
   "Playfair Display",
   "Cormorant Garamond",
   "Great Vibes",
+  "Montserrat",
 ];
+const LAYOUTS: TemplateConfig["layout"][] = ["klasik", "modern", "botanikal"];
+const BODY_FONTS = ["Poppins", "Inter", "Quicksand", "Montserrat"];
 
 // PATCH /api/admin/templates/[id] — edit template, termasuk publish/unpublish.
 // Body: { name?, categoryId?, description?, thumbnail?, features?,
-//         primaryColor?, displayFont?, status?: "published"|"draft"|"archived" }
+//         primaryColor?, displayFont?, bodyFont?, layout?,
+//         status?: "published"|"draft"|"archived" }
+// Config dimutasi per-field (bukan dibangun ulang), jadi field config yang
+// tidak dikirim form — termasuk layout/bodyFont — selalu dipertahankan.
 export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -42,6 +48,8 @@ export async function PATCH(
     tpl.config.primaryColor = body.primaryColor;
   }
   if (FONTS.includes(body.displayFont)) tpl.config.displayFont = body.displayFont;
+  if (LAYOUTS.includes(body.layout)) tpl.config.layout = body.layout;
+  if (BODY_FONTS.includes(body.bodyFont)) tpl.config.bodyFont = body.bodyFont;
   if (body.status === "published" || body.status === "draft" || body.status === "archived") {
     tpl.status = body.status;
   }

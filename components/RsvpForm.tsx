@@ -8,11 +8,22 @@ export default function RsvpForm({
   slug,
   color,
   dict,
+  variant = "klasik",
+  displayFontFamily,
 }: {
   slug: string;
   color: string;
   dict?: InvitationDict;
+  // Bentuk form mengikuti layout tema undangan.
+  variant?: "klasik" | "modern" | "botanikal";
+  displayFontFamily?: string;
 }) {
+  const cardRadius = variant === "modern" ? "rounded-none" : variant === "botanikal" ? "rounded-3xl" : "rounded-2xl";
+  const inputRadius = variant === "modern" ? "rounded-none" : variant === "botanikal" ? "rounded-xl" : "rounded-lg";
+  const btnCls =
+    variant === "modern"
+      ? "w-full rounded-none py-3 text-sm font-semibold uppercase tracking-widest text-white"
+      : "w-full rounded-full py-3 text-sm font-semibold text-white";
   const t = dict ?? getDict("id");
   const [name, setName] = useState("");
   const [status, setStatus] = useState("hadir");
@@ -44,8 +55,8 @@ export default function RsvpForm({
 
   if (done) {
     return (
-      <div className="rounded-2xl border border-stone-200 bg-white p-6 text-center">
-        <p className="font-display text-xl">{t.formThankYouTitle.replace("{name}", name)}</p>
+      <div className={`border border-stone-200 bg-white p-6 text-center ${cardRadius}`}>
+        <p className="text-xl" style={displayFontFamily ? { fontFamily: displayFontFamily } : undefined}>{t.formThankYouTitle.replace("{name}", name)}</p>
         <p className="mt-1 text-sm text-stone-500">
           {t.formThankYouText}
         </p>
@@ -54,9 +65,9 @@ export default function RsvpForm({
   }
 
   const inputCls =
-    "w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm text-stone-800";
+    `w-full border border-stone-300 bg-white px-3 py-2.5 text-sm text-stone-800 ${inputRadius}`;
   return (
-    <form onSubmit={submit} className="space-y-3 rounded-2xl border border-stone-200 bg-white p-5 text-left shadow-sm">
+    <form onSubmit={submit} className={`space-y-3 border border-stone-200 bg-white p-5 text-left shadow-sm ${cardRadius}`}>
       <div>
         <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-stone-500">{t.formName}</label>
         <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} required placeholder={t.formNamePlaceholder} />
@@ -82,7 +93,7 @@ export default function RsvpForm({
       {error && <p className="text-sm text-red-600">{error}</p>}
       <button
         type="submit"
-        className="w-full rounded-full py-3 text-sm font-semibold text-white"
+        className={btnCls}
         style={{ backgroundColor: color }}
       >
         {t.formSubmit}

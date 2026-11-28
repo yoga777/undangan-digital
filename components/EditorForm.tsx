@@ -299,6 +299,7 @@ export default function EditorForm({
             <option>Playfair Display</option>
             <option>Cormorant Garamond</option>
             <option>Great Vibes</option>
+            <option>Montserrat</option>
           </select>
         </Field>
         <Field label="Bahasa Undangan">
