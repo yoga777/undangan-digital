@@ -105,8 +105,8 @@ export default async function HomePage() {
             Buat Undangan Pernikahan Digitalmu Sendiri
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-stone-600">
-            Coba gratis dulu: pilih tema, pasang nama kalian, isi data, dan lihat
-            hasilnya. Bayar hanya saat undanganmu siap diaktifkan dan dibagikan.
+            Coba gratis dulu: pilih tema, buat draft, isi data mempelai & acara,
+            dan lihat hasilnya. Bayar hanya saat undanganmu siap diaktifkan dan dibagikan.
           </p>
           <div className="mx-auto mt-8 flex max-w-md flex-col justify-center gap-3 sm:max-w-none sm:flex-row sm:flex-wrap">
             <a href="#katalog" className="rounded-full bg-gold px-6 py-3 text-center text-sm font-semibold text-white hover:opacity-90">
@@ -132,7 +132,7 @@ export default async function HomePage() {
       <section id="katalog" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-10 sm:py-14">
         <h2 className="font-display text-3xl">Tema Pilihan</h2>
         <p className="mb-8 mt-1 text-stone-500">
-          Ketuk Preview untuk melihat contohnya dengan nama kalian, atau langsung Coba Gratis.
+          Ketuk Preview untuk melihat contoh tema, atau langsung Coba Gratis — nama dan data diisi di editor setelah draft dibuat.
         </p>
         <CatalogClient templates={templates} categories={db.categories} minPrice={minPrice} />
       </section>
@@ -166,7 +166,7 @@ export default async function HomePage() {
         <p className="mt-1 text-center text-stone-500">Empat langkah saja — lihat dulu hasilnya, bayar setelah cocok.</p>
         <div className="mt-10 grid gap-6 text-center sm:grid-cols-2 lg:grid-cols-4">
           {[
-            ["1", "Pilih Tema", "Lihat contohnya dengan nama kalian, pilih yang paling kamu suka."],
+            ["1", "Pilih Tema", "Lihat contoh tiap tema, pilih yang paling kamu suka."],
             ["2", "Isi Data Singkat", "Nama, orang tua, tanggal & tempat acara lewat draft gratis. Sisanya bisa menyusul."],
             ["3", "Lihat Hasilnya", "Undangan langsung jadi sebagai draft. Cek dan ubah dulu, belum perlu bayar."],
             ["4", "Bayar & Sebar", "Sudah cocok? Aktifkan dengan paket, lalu bagikan tautan bernama ke tiap tamu lewat WhatsApp."],
