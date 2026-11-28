@@ -9,13 +9,35 @@ export const dynamic = "force-dynamic";
 export default async function CheckoutPage({
   searchParams,
 }: {
-  searchParams: Promise<{ template?: string; extend?: string }>;
+  searchParams: Promise<{ template?: string; extend?: string; activate?: string }>;
 }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   const sp = await searchParams;
   const db = readDB();
   const packages = db.packages.filter((p) => p.status === "active");
+
+  // Fase A — aktivasi draft gratis: pilih paket untuk mengaktifkan draft.
+  if (sp.activate) {
+    const inv = db.invitations.find((i) => i.id === sp.activate && i.userId === user.id);
+    if (!inv) redirect("/dashboard");
+    if (inv.status !== "draft") redirect("/dashboard");
+    const tpl = db.templates.find((t) => t.id === inv.templateId);
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-12">
+        <h1 className="font-display text-3xl">Aktifkan Undangan</h1>
+        <p className="mt-2 text-stone-600">
+          Draft <strong>{inv.name}</strong> (template {tpl?.name ?? "-"}, /{inv.slug}) sudah
+          kamu isi dan preview. Pilih paket untuk mengaktifkannya — masa aktif dihitung
+          sejak pembayaran berhasil, dan setelah aktif undangan dapat dipublikasikan
+          dari Dashboard.
+        </p>
+        <div className="mt-8">
+          <CheckoutClient packages={packages} activationFor={{ id: inv.id, name: inv.name, slug: inv.slug }} />
+        </div>
+      </div>
+    );
+  }
 
   if (sp.extend) {
     const inv = db.invitations.find((i) => i.id === sp.extend && i.userId === user.id);

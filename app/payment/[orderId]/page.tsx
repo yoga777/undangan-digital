@@ -30,7 +30,7 @@ export default async function PaymentPage({
       <div className="mt-8 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
         <dl className="space-y-2 text-sm">
           <div className="flex justify-between"><dt className="text-stone-500">Nomor Invoice</dt><dd className="font-mono font-medium">{order.orderNumber}</dd></div>
-          <div className="flex justify-between"><dt className="text-stone-500">Jenis</dt><dd>{item?.kind === "extension" ? "Perpanjangan undangan" : `Undangan baru${tpl ? " — " + tpl.name : ""}`}</dd></div>
+          <div className="flex justify-between"><dt className="text-stone-500">Jenis</dt><dd>{item?.kind === "extension" ? "Perpanjangan undangan" : item?.kind === "activation" ? `Aktivasi draft${tpl ? " — " + tpl.name : ""}` : `Undangan baru${tpl ? " — " + tpl.name : ""}`}</dd></div>
           <div className="flex justify-between"><dt className="text-stone-500">Paket</dt><dd>{pkg?.name} ({pkg?.durationDays} hari)</dd></div>
           <div className="flex justify-between"><dt className="text-stone-500">Status</dt><dd className="font-medium capitalize">{order.status}</dd></div>
           <div className="flex justify-between"><dt className="text-stone-500">Bayar sebelum</dt><dd>{formatDateID(order.expiredAt)}</dd></div>

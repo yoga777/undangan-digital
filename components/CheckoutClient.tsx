@@ -9,10 +9,12 @@ export default function CheckoutClient({
   template,
   packages,
   extensionFor,
+  activationFor,
 }: {
   template?: InvitationTemplate;
   packages: Package[];
   extensionFor?: { id: string; name: string; slug: string };
+  activationFor?: { id: string; name: string; slug: string };
 }) {
   const router = useRouter();
   const [packageId, setPackageId] = useState(packages[1]?.id ?? packages[0]?.id ?? "");
@@ -28,7 +30,8 @@ export default function CheckoutClient({
       body: JSON.stringify({
         packageId,
         templateId: template?.id,
-        invitationId: extensionFor?.id,
+        invitationId: extensionFor?.id ?? activationFor?.id,
+        mode: activationFor ? "activation" : undefined,
       }),
     });
     const data = await res.json().catch(() => ({}));

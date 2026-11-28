@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { InvitationTemplate, TemplateCategory } from "@/lib/types";
 import { formatRupiah } from "@/lib/format";
+import DraftButton from "./DraftButton";
 
 export default function CatalogClient({
   templates,
@@ -16,6 +17,16 @@ export default function CatalogClient({
 }) {
   const [query, setQuery] = useState("");
   const [cat, setCat] = useState("semua");
+  // Fase A — "Pasang nama kalian": preview tema menampilkan nama pengunjung.
+  const [pria, setPria] = useState("");
+  const [wanita, setWanita] = useState("");
+  const nameQuery =
+    pria.trim() || wanita.trim()
+      ? `?${new URLSearchParams({
+          ...(pria.trim() ? { pria: pria.trim() } : {}),
+          ...(wanita.trim() ? { wanita: wanita.trim() } : {}),
+        }).toString()}`
+      : "";
 
   const filtered = useMemo(
     () =>
@@ -29,6 +40,26 @@ export default function CatalogClient({
 
   return (
     <div>
+      <div className="mb-6 rounded-2xl border border-stone-200 bg-cream p-4">
+        <p className="text-sm font-semibold">Pasang Nama Kalian</p>
+        <p className="mt-0.5 text-xs text-stone-500">
+          Tulis nama kalian, lalu ketuk Preview pada tema mana pun — contoh undangannya tampil dengan nama kalian.
+        </p>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          <input
+            value={pria}
+            onChange={(e) => setPria(e.target.value)}
+            placeholder="Nama mempelai pria"
+            className="w-full rounded-full border border-stone-300 bg-white px-4 py-2.5 text-sm"
+          />
+          <input
+            value={wanita}
+            onChange={(e) => setWanita(e.target.value)}
+            placeholder="Nama mempelai wanita"
+            className="w-full rounded-full border border-stone-300 bg-white px-4 py-2.5 text-sm"
+          />
+        </div>
+      </div>
       <div className="mb-6 flex flex-col gap-3 sm:flex-row">
         <input
           value={query}
@@ -76,13 +107,14 @@ export default function CatalogClient({
                 <span className="font-normal text-stone-500"> / undangan</span>
               </p>
               <div className="mt-4 flex gap-2">
-                <Link href={`/templates/${t.slug}`} className="flex-1 rounded-full border border-ink px-4 py-2 text-center text-sm font-medium hover:bg-stone-50">
+                <Link href={`/templates/${t.slug}${nameQuery}`} className="flex-1 rounded-full border border-ink px-4 py-2 text-center text-sm font-medium hover:bg-stone-50">
                   Preview
                 </Link>
-                <Link href={`/checkout?template=${t.id}`} className="flex-1 rounded-full bg-gold px-4 py-2 text-center text-sm font-semibold text-white hover:opacity-90">
-                  Pilih Template
-                </Link>
+                <DraftButton templateId={t.id} wide />
               </div>
+              <Link href={`/checkout?template=${t.id}`} className="mt-2 block text-center text-xs font-medium text-stone-500 underline hover:text-ink">
+                atau langsung beli paket
+              </Link>
             </div>
           </article>
         ))}

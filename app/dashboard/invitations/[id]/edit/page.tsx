@@ -33,8 +33,9 @@ export default async function EditInvitationPage({
   if (!template) notFound();
   const status = effectiveStatus(inv);
 
-  // Proteksi masa aktif juga di lapis halaman (API tetap menjadi penegak utama).
-  if (status !== "active") {
+  // Proteksi masa aktif juga di lapis halaman (API tetap menjadi penegak
+  // utama). Draft gratis (Fase A) BOLEH diedit; status lain terkunci.
+  if (status !== "active" && status !== "draft") {
     return (
       <div className="mx-auto max-w-xl px-4 py-16 text-center">
         <h1 className="font-display text-2xl">Editor Terkunci</h1>
@@ -57,9 +58,20 @@ export default async function EditInvitationPage({
       <Link href="/dashboard" className="text-sm text-stone-500 hover:text-ink">← Kembali ke Dashboard</Link>
       <h1 className="mt-3 font-display text-3xl">Editor Undangan</h1>
       <p className="mt-1 text-sm text-stone-500">
-        Template {template.name} · Aktif s.d. {formatDateID(inv.expiredAt)} ·{" "}
+        Template {template.name} ·{" "}
+        {status === "draft" ? "Draft gratis — belum aktif" : <>Aktif s.d. {formatDateID(inv.expiredAt)}</>} ·{" "}
         {inv.published ? "Terpublikasi" : "Belum dipublikasikan"} · RSVP masuk: {rsvps.length}
       </p>
+      {status === "draft" && (
+        <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
+          Ini <strong>draft gratis</strong>: isi dan preview sepuasnya. Halaman publik masih
+          terkunci — aktifkan dengan paket berbayar agar undangan bisa dipublikasikan dan
+          dibagikan ke tamu.{" "}
+          <Link href={`/checkout?activate=${inv.id}`} className="font-semibold underline">
+            Aktifkan Sekarang
+          </Link>
+        </div>
+      )}
       {sp.activated && (
         <p className="mt-4 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800">
           Pembayaran berhasil — undangan Anda sudah aktif. Silakan lengkapi kontennya di bawah ini.

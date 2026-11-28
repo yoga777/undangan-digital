@@ -1,5 +1,6 @@
 export type Role = "admin" | "user";
 export type InvitationStatus =
+  | "draft" // Fase A: draft gratis (coba dulu) — bisa diedit, belum bisa publik
   | "pending_payment"
   | "active"
   | "expired"
@@ -80,8 +81,8 @@ export interface OrderItem {
   packageId: string;
   price: number;
   durationDays: number;
-  kind: "new" | "extension";
-  invitationId: string | null; // untuk perpanjangan
+  kind: "new" | "extension" | "activation";
+  invitationId: string | null; // untuk perpanjangan & aktivasi draft
 }
 
 export interface Order {
@@ -167,6 +168,11 @@ export interface Invitation {
   published: boolean;
   startedAt: string | null;
   expiredAt: string | null;
+  // Fase B — PIN privat (null = tanpa PIN) & mode ucapan terima kasih.
+  pin: string | null;
+  thankYouEnabled: boolean;
+  thankYouMessage: string;
+  thankYouPhoto: string;
   content: InvitationContent;
   design: InvitationDesign;
   createdAt: string;
@@ -189,6 +195,15 @@ export interface GuestbookEntry {
   guestName: string;
   message: string;
   status: "visible" | "hidden";
+  createdAt: string;
+}
+
+// Fase B — catatan tamu membuka halaman publik undangan (lacak pembuka).
+export interface GuestView {
+  id: string;
+  invitationId: string;
+  guestName: string | null; // dari parameter ?to= pada tautan tamu
+  userAgent: string;
   createdAt: string;
 }
 
@@ -223,6 +238,7 @@ export interface DB {
   invitations: Invitation[];
   rsvps: Rsvp[];
   guestbooks: GuestbookEntry[];
+  guestViews: GuestView[];
   extensions: InvitationExtension[];
   activityLogs: ActivityLog[];
   settings: Record<string, string>;

@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser, uid } from "@/lib/auth";
 import { createSnapTransaction, isMidtransConfigured } from "@/lib/midtrans";
-import { logActivity, readDB, writeDB } from "@/lib/store";
+import { effectiveStatus, logActivity, readDB, writeDB } from "@/lib/store";
 import type { Order, Payment } from "@/lib/types";
 
-// POST /api/orders — buat order pembelian baru ATAU perpanjangan.
-// Body: { packageId, templateId? , invitationId? }
+// POST /api/orders — buat order pembelian baru, perpanjangan, ATAU aktivasi
+// draft gratis (Fase A). Body: { packageId, templateId?, invitationId?, mode? }
+// mode "activation" + invitationId = aktifkan draft; invitationId tanpa mode
+// = perpanjangan (perilaku lama); tanpa invitationId = pembelian baru.
 export async function POST(req: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Silakan login dulu." }, { status: 401 });
@@ -14,19 +16,32 @@ export async function POST(req: Request) {
   const packageId = String(body.packageId ?? "");
   const templateId = body.templateId ? String(body.templateId) : null;
   const invitationId = body.invitationId ? String(body.invitationId) : null;
+  const mode = body.mode ? String(body.mode) : null;
 
   const db = readDB();
   const pkg = db.packages.find((p) => p.id === packageId && p.status === "active");
   if (!pkg) return NextResponse.json({ error: "Paket tidak ditemukan / tidak aktif." }, { status: 400 });
 
-  let kind: "new" | "extension" = "new";
+  let kind: "new" | "extension" | "activation" = "new";
+  let itemTemplateId = templateId;
   if (invitationId) {
     const inv = db.invitations.find((i) => i.id === invitationId);
     if (!inv) return NextResponse.json({ error: "Undangan tidak ditemukan." }, { status: 404 });
     if (inv.userId !== user.id && user.role !== "admin") {
       return NextResponse.json({ error: "Undangan ini bukan milik Anda." }, { status: 403 });
     }
-    kind = "extension";
+    if (mode === "activation") {
+      if (effectiveStatus(inv) !== "draft") {
+        return NextResponse.json(
+          { error: "Hanya draft gratis yang dapat diaktifkan lewat jalur ini." },
+          { status: 400 }
+        );
+      }
+      kind = "activation";
+      itemTemplateId = inv.templateId;
+    } else {
+      kind = "extension";
+    }
   } else {
     const tpl = db.templates.find((t) => t.id === templateId && t.status === "published");
     if (!tpl) return NextResponse.json({ error: "Template tidak ditemukan." }, { status: 400 });
@@ -52,12 +67,12 @@ export async function POST(req: Request) {
       {
         id: itemId,
         orderId: "",
-        templateId: kind === "new" ? templateId : null,
+        templateId: kind === "extension" ? null : itemTemplateId,
         packageId: pkg.id,
         price: pkg.price,
         durationDays: pkg.durationDays,
         kind,
-        invitationId: kind === "extension" ? invitationId : null,
+        invitationId: kind === "new" ? null : invitationId,
       },
     ],
   };

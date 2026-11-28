@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import DraftButton from "@/components/DraftButton";
 import PublicInvitation from "@/components/PublicInvitation";
 import { readDB } from "@/lib/store";
 import type { Invitation } from "@/lib/types";
@@ -15,6 +16,10 @@ const dummyInvitation = (templateId: string, primary: string, font: Invitation["
   slug: "preview",
   status: "active",
   published: true,
+  pin: null,
+  thankYouEnabled: false,
+  thankYouMessage: "",
+  thankYouPhoto: "",
   startedAt: new Date().toISOString(),
   expiredAt: new Date(Date.now() + 86400000).toISOString(),
   design: { primaryColor: primary, displayFont: font },
@@ -58,14 +63,31 @@ const dummyInvitation = (templateId: string, primary: string, font: Invitation["
 
 export default async function TemplatePreviewPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ pria?: string; wanita?: string }>;
 }) {
   const { slug } = await params;
+  const sp = await searchParams;
   const db = readDB();
   const template = db.templates.find((t) => t.slug === slug && t.status === "published");
   if (!template) notFound();
   const category = db.categories.find((c) => c.id === template.categoryId);
+
+  // Fase A — preview terpersonalisasi: nama pengunjung menggantikan nama
+  // mempelai contoh pada render preview di bawah.
+  const pria = (sp.pria ?? "").trim().slice(0, 60);
+  const wanita = (sp.wanita ?? "").trim().slice(0, 60);
+  const previewInv = dummyInvitation(template.id, template.config.primaryColor, template.config.displayFont);
+  if (pria) {
+    previewInv.content.groomName = pria;
+    previewInv.content.groomNickname = pria.split(" ")[0];
+  }
+  if (wanita) {
+    previewInv.content.brideName = wanita;
+    previewInv.content.brideNickname = wanita.split(" ")[0];
+  }
 
   return (
     <div>
@@ -81,21 +103,39 @@ export default async function TemplatePreviewPage({
               <li key={f} className="rounded-full bg-stone-100 px-3 py-1 text-xs text-stone-600">{f}</li>
             ))}
           </ul>
-          <Link
-            href={`/checkout?template=${template.id}`}
-            className="mt-5 inline-block rounded-full bg-gold px-6 py-3 text-sm font-semibold text-white hover:opacity-90"
-          >
-            Pilih Template Ini
-          </Link>
+          <div className="mt-5 flex flex-wrap items-start gap-3">
+            <DraftButton templateId={template.id} label="Coba Gratis dengan Tema Ini" className="px-6 py-3" />
+            <Link
+              href={`/checkout?template=${template.id}`}
+              className="inline-block rounded-full border border-gold px-6 py-3 text-sm font-semibold text-gold hover:bg-amber-50"
+            >
+              Langsung Beli Paket
+            </Link>
+          </div>
           <p className="mt-3 text-xs text-stone-400">
-            Di bawah ini adalah preview langsung template dengan data contoh.
+            Coba gratis: buat draft undangan dari tema ini, isi data & lihat hasilnya
+            dulu — bayar hanya saat mengaktifkan. Di bawah ini adalah preview langsung
+            template{pria || wanita ? " dengan nama kalian" : " dengan data contoh"}.
           </p>
+          <form method="get" className="mt-5 flex flex-col gap-2 rounded-2xl border border-stone-200 bg-cream p-4 sm:flex-row sm:items-end">
+            <div className="flex-1">
+              <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-stone-500">Nama Mempelai Pria</label>
+              <input name="pria" defaultValue={pria} placeholder="cth: Andi Pratama" className="w-full rounded-full border border-stone-300 bg-white px-4 py-2.5 text-sm" />
+            </div>
+            <div className="flex-1">
+              <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-stone-500">Nama Mempelai Wanita</label>
+              <input name="wanita" defaultValue={wanita} placeholder="cth: Sinta Maharani" className="w-full rounded-full border border-stone-300 bg-white px-4 py-2.5 text-sm" />
+            </div>
+            <button type="submit" className="rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-white hover:bg-stone-700">
+              Pasang Nama Kalian
+            </button>
+          </form>
         </div>
       </div>
       <div className="mx-auto max-w-3xl px-0 py-6 sm:px-4">
         <div className="overflow-hidden border border-stone-200 sm:rounded-3xl">
           <PublicInvitation
-            invitation={dummyInvitation(template.id, template.config.primaryColor, template.config.displayFont)}
+            invitation={previewInv}
             template={template}
             interactive={false}
           />

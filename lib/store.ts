@@ -2,7 +2,7 @@ import fs from "fs";
 import path from "path";
 import { hashPassword } from "./password";
 import { slugify } from "./format";
-import type { DB, Invitation } from "./types";
+import type { DB, Invitation, InvitationContent } from "./types";
 
 export { formatRupiah, formatDateID, slugify } from "./format";
 
@@ -266,6 +266,10 @@ function seedDB(): DB {
         published: true,
         startedAt: iso(now),
         expiredAt: iso(plusDays(now, 120)),
+        pin: null,
+        thankYouEnabled: false,
+        thankYouMessage: "",
+        thankYouPhoto: "",
         content: demoContent,
         design: { primaryColor: "#B08D57", displayFont: "Playfair Display" },
         createdAt: iso(now),
@@ -282,6 +286,10 @@ function seedDB(): DB {
         published: true,
         startedAt: iso(plusDays(now, -100)),
         expiredAt: iso(plusDays(now, -10)),
+        pin: null,
+        thankYouEnabled: false,
+        thankYouMessage: "",
+        thankYouPhoto: "",
         content: {
           ...demoContent,
           groomName: "Budi Santoso",
@@ -316,6 +324,7 @@ function seedDB(): DB {
       },
     ],
     extensions: [],
+    guestViews: [],
     activityLogs: [],
     settings: { platform_name: "UndanganKita", demo_mode: "true" },
   };
@@ -336,6 +345,14 @@ export function readDB(): DB {
         if (u.verifyToken === undefined) u.verifyToken = null;
         if (u.verifyTokenExpiresAt === undefined) u.verifyTokenExpiresAt = null;
       }
+      // Migrasi ringan Fase A+B: field undangan baru + koleksi guestViews.
+      for (const inv of parsed.invitations ?? []) {
+        if (inv.pin === undefined) inv.pin = null;
+        if (typeof inv.thankYouEnabled !== "boolean") inv.thankYouEnabled = false;
+        if (inv.thankYouMessage === undefined) inv.thankYouMessage = "";
+        if (inv.thankYouPhoto === undefined) inv.thankYouPhoto = "";
+      }
+      if (!Array.isArray(parsed.guestViews)) parsed.guestViews = [];
       globalThis.__weddingDB = parsed;
       return globalThis.__weddingDB;
     }
@@ -387,8 +404,43 @@ export function effectiveStatus(inv: Invitation): Invitation["status"] {
   return inv.status;
 }
 
+// Draft gratis (Fase A) boleh diedit penuh; publiknya tetap terkunci sampai
+// diaktifkan lewat pembayaran. Undangan aktif juga boleh diedit.
 export function isEditable(inv: Invitation): boolean {
-  return effectiveStatus(inv) === "active";
+  const s = effectiveStatus(inv);
+  return s === "active" || s === "draft";
+}
+
+/** Konten kosong awal untuk undangan baru (pembelian & draft gratis). */
+export function emptyInvitationContent(): InvitationContent {
+  return {
+    groomName: "",
+    groomNickname: "",
+    groomFather: "",
+    groomMother: "",
+    groomPhoto: "",
+    brideName: "",
+    brideNickname: "",
+    brideFather: "",
+    brideMother: "",
+    bridePhoto: "",
+    openingText:
+      "Dengan memohon rahmat dan ridha Allah SWT, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara pernikahan kami.",
+    akadDate: "",
+    akadTime: "",
+    akadVenue: "",
+    akadAddress: "",
+    akadMapsUrl: "",
+    receptionDate: "",
+    receptionTime: "",
+    receptionVenue: "",
+    receptionAddress: "",
+    receptionMapsUrl: "",
+    loveStory: [],
+    gallery: [],
+    musicUrl: "",
+    bankAccounts: [],
+  };
 }
 
 export function isPubliclyVisible(inv: Invitation): boolean {

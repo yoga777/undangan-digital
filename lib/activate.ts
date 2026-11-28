@@ -1,6 +1,7 @@
 import { uid } from "./auth";
 import {
   effectiveStatus,
+  emptyInvitationContent,
   logActivity,
   readDB,
   slugify,
@@ -42,7 +43,25 @@ export function activateOrder(orderId: string): { order: Order; invitationId: st
   let invitationId: string | null = null;
 
   for (const item of order.items) {
-    if (item.kind === "extension" && item.invitationId) {
+    if (item.kind === "activation" && item.invitationId) {
+      // --- Aktivasi DRAFT GRATIS (Fase A: coba dulu, bayar belakangan) ---
+      // Draft yang sudah dibuat & diedit user diaktifkan di tempat: konten,
+      // desain, dan slug dipertahankan; masa aktif dihitung dari pembayaran.
+      const inv = db.invitations.find((i) => i.id === item.invitationId);
+      if (!inv) continue;
+      if (inv.status === "draft") {
+        const expired = new Date(now);
+        expired.setDate(expired.getDate() + item.durationDays);
+        inv.status = "active";
+        inv.startedAt = now.toISOString();
+        inv.expiredAt = expired.toISOString();
+        inv.orderItemId = item.id;
+        inv.updatedAt = now.toISOString();
+        logActivity(db, order.userId, "activation", "invitations", inv.id,
+          `Draft gratis diaktifkan via order ${order.orderNumber}, aktif s.d. ${inv.expiredAt}`);
+      }
+      invitationId = inv.id;
+    } else if (item.kind === "extension" && item.invitationId) {
       // --- Perpanjangan (Flow 4.4 PRD) ---
       const inv = db.invitations.find((i) => i.id === item.invitationId);
       if (!inv) continue;
@@ -89,34 +108,11 @@ export function activateOrder(orderId: string): { order: Order; invitationId: st
         published: false,
         startedAt: now.toISOString(),
         expiredAt: expired.toISOString(),
-        content: {
-          groomName: "",
-          groomNickname: "",
-          groomFather: "",
-          groomMother: "",
-          groomPhoto: "",
-          brideName: "",
-          brideNickname: "",
-          brideFather: "",
-          brideMother: "",
-          bridePhoto: "",
-          openingText:
-            "Dengan memohon rahmat dan ridha Allah SWT, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara pernikahan kami.",
-          akadDate: "",
-          akadTime: "",
-          akadVenue: "",
-          akadAddress: "",
-          akadMapsUrl: "",
-          receptionDate: "",
-          receptionTime: "",
-          receptionVenue: "",
-          receptionAddress: "",
-          receptionMapsUrl: "",
-          loveStory: [],
-          gallery: [],
-          musicUrl: "",
-          bankAccounts: [],
-        },
+        pin: null,
+        thankYouEnabled: false,
+        thankYouMessage: "",
+        thankYouPhoto: "",
+        content: emptyInvitationContent(),
         design: {
           primaryColor: template?.config.primaryColor ?? "#B08D57",
           displayFont: template?.config.displayFont ?? "Playfair Display",

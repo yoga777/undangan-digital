@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import PublishToggle from "@/components/PublishToggle";
+import SharePanel from "@/components/SharePanel";
 import { getCurrentUser } from "@/lib/auth";
+import { guestKey } from "@/lib/guest";
 import { effectiveStatus, formatDateID, formatRupiah, readDB } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
 const statusLabel: Record<string, string> = {
+  draft: "Draft Gratis — Belum Aktif",
   pending_payment: "Menunggu Pembayaran",
   active: "Aktif",
   expired: "Kedaluwarsa",
@@ -59,6 +62,8 @@ export default async function DashboardPage() {
           const status = effectiveStatus(inv);
           const tpl = db.templates.find((t) => t.id === inv.templateId);
           const rsvpCount = db.rsvps.filter((r) => r.invitationId === inv.id).length;
+          const views = (db.guestViews ?? []).filter((v) => v.invitationId === inv.id);
+          const namedViews = views.filter((v) => v.guestName);
           return (
             <article key={inv.id} className="rounded-2xl border border-stone-200 bg-white p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
@@ -70,16 +75,23 @@ export default async function DashboardPage() {
                   </p>
                   <p className="mt-1 text-sm">
                     Status:{" "}
-                    <span className={`font-semibold ${status === "active" ? "text-green-700" : status === "expired" ? "text-red-600" : "text-stone-600"}`}>
-                      {statusLabel[status]}
-                    </span>{" "}
-                    · Aktif s.d. {formatDateID(inv.expiredAt)}
+                    {status === "draft" ? (
+                      <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-semibold text-blue-800">
+                        Draft Gratis — belum aktif
+                      </span>
+                    ) : (
+                      <span className={`font-semibold ${status === "active" ? "text-green-700" : status === "expired" ? "text-red-600" : "text-stone-600"}`}>
+                        {statusLabel[status]}
+                      </span>
+                    )}{" "}
+                    {status !== "draft" && <>· Aktif s.d. {formatDateID(inv.expiredAt)}</>}
+                    {inv.pin && <span className="ml-1 rounded-full bg-stone-100 px-2 py-0.5 text-xs text-stone-500">PIN aktif</span>}
                   </p>
                 </div>
                 <PublishToggle invitationId={inv.id} published={inv.published} canPublish={status === "active"} />
               </div>
               <div className="mt-4 flex flex-wrap gap-2">
-                {status === "active" ? (
+                {status === "active" || status === "draft" ? (
                   <Link href={`/dashboard/invitations/${inv.id}/edit`} className="rounded-full bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-stone-700">
                     Kelola / Edit
                   </Link>
@@ -88,6 +100,11 @@ export default async function DashboardPage() {
                     Edit Terkunci
                   </span>
                 )}
+                {status === "draft" && (
+                  <Link href={`/checkout?activate=${inv.id}`} className="rounded-full bg-gold px-4 py-2 text-sm font-semibold text-white hover:opacity-90">
+                    Aktifkan
+                  </Link>
+                )}
                 <Link href={`/dashboard/invitations/${inv.id}/preview`} className="rounded-full border border-stone-300 px-4 py-2 text-sm font-medium hover:bg-stone-50">
                   Preview
                 </Link>
@@ -95,6 +112,11 @@ export default async function DashboardPage() {
                   <Link href={`/invitation/${inv.slug}`} className="rounded-full border border-stone-300 px-4 py-2 text-sm font-medium hover:bg-stone-50">
                     Buka Halaman Publik
                   </Link>
+                )}
+                {inv.published && status === "active" && (
+                  <a href={`/invitation/${inv.slug}/layar`} target="_blank" rel="noreferrer" className="rounded-full border border-stone-300 px-4 py-2 text-sm font-medium hover:bg-stone-50">
+                    Buka Layar Ucapan
+                  </a>
                 )}
                 {(status === "expired" || status === "active") && (
                   <Link href={`/checkout?extend=${inv.id}`} className="rounded-full border border-gold px-4 py-2 text-sm font-medium text-gold hover:bg-amber-50">
@@ -106,6 +128,38 @@ export default async function DashboardPage() {
                 <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
                   Masa aktif berakhir — editor dan halaman publik terkunci. Lakukan perpanjangan untuk mengaktifkan kembali (konten Anda tetap tersimpan).
                 </p>
+              )}
+              {status === "draft" && (
+                <p className="mt-3 rounded-lg bg-blue-50 px-3 py-2 text-sm text-blue-900">
+                  Draft gratis: halaman publik belum bisa dibuka tamu. Aktifkan dengan paket berbayar untuk mulai membagikan.
+                </p>
+              )}
+              {inv.published && status === "active" && (
+                <div className="mt-4 space-y-4">
+                  <SharePanel slug={inv.slug} guestKeyValue={guestKey(inv.id)} />
+                  <div className="rounded-xl border border-stone-200 bg-white p-4">
+                    <p className="text-sm font-semibold">
+                      Sudah Dibuka — {views.length} kali
+                    </p>
+                    {namedViews.length === 0 ? (
+                      <p className="mt-1 text-xs text-stone-500">
+                        Belum ada tamu bernama yang tercatat membuka. Bagikan tautan
+                        per-tamu dari panel di atas agar nama tamu tercatat di sini.
+                      </p>
+                    ) : (
+                      <ul className="mt-2 space-y-1 text-sm text-stone-600">
+                        {namedViews.slice(0, 50).map((v) => (
+                          <li key={v.id} className="flex flex-wrap justify-between gap-2 border-b border-stone-50 py-1">
+                            <span>{v.guestName}</span>
+                            <span className="text-xs text-stone-400">
+                              {new Date(v.createdAt).toLocaleString("id-ID")}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </div>
               )}
             </article>
           );
