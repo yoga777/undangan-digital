@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import EditorForm from "@/components/EditorForm";
 import { getCurrentUser } from "@/lib/auth";
+import { getCarriedDraft } from "@/lib/draftCarry";
 import { effectiveStatus, formatDateID, readDB } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +19,13 @@ export default async function EditInvitationPage({
   const { id } = await params;
   const sp = await searchParams;
   const db = await readDB();
-  const inv = db.invitations.find((i) => i.id === id);
+  let inv = db.invitations.find((i) => i.id === id);
+  if (!inv) {
+    // Beda instance serverless: draft baru mungkin belum ada di DB
+    // instance ini. Baca dari cookie draft_carry (terverifikasi tanda
+    // tangan + id + pemilik) sebelum menyerah ke 404.
+    inv = (await getCarriedDraft(id, user.id)) ?? undefined;
+  }
   if (!inv) notFound();
   if (inv.userId !== user.id && user.role !== "admin") {
     return (

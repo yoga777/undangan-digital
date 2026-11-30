@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { createSession, uid } from "@/lib/auth";
-import { appUrl } from "@/lib/mail";
+import { requestOrigin } from "@/lib/origin";
 import { logActivity, readDB, writeDB } from "@/lib/store";
 import type { User } from "@/lib/types";
 
@@ -9,7 +9,7 @@ import type { User } from "@/lib/types";
 // find-or-create user berdasarkan email (otomatis terverifikasi,
 // role "user") -> buat sesi yang sama seperti login password.
 export async function GET(req: Request) {
-  const base = appUrl();
+  const base = requestOrigin(req);
   const fail = (msg: string) =>
     NextResponse.redirect(`${base}/login?error=${encodeURIComponent(msg)}`);
   const clientId = process.env.GOOGLE_CLIENT_ID;

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
+import { getCarriedDraft } from "@/lib/draftCarry";
 import { isEditable, logActivity, readDB, writeDB } from "@/lib/store";
 
 // PATCH /api/invitations/[id] — simpan konten & desain dari editor.
@@ -13,7 +14,20 @@ export async function PATCH(
   if (!user) return NextResponse.json({ error: "Silakan login dulu." }, { status: 401 });
   const { id } = await params;
   const db = await readDB();
-  const inv = db.invitations.find((i) => i.id === id);
+  let inv = db.invitations.find((i) => i.id === id);
+  if (!inv) {
+    // Self-healing beda instance: draft yang baru dibuat di instance lain
+    // dibawa browser lewat cookie draft_carry. Masukkan dulu ke DB
+    // instance ini, lalu patch diterapkan seperti biasa — sejak simpan
+    // pertama ini undangan menjadi record normal di sini.
+    const carried = await getCarriedDraft(id, user.id);
+    if (carried) {
+      db.invitations.unshift(carried);
+      logActivity(db, user.id, "self_heal_draft", "invitations", carried.id,
+        "Draft dimasukkan dari cookie draft_carry (beda instance)");
+      inv = carried;
+    }
+  }
   if (!inv) return NextResponse.json({ error: "Undangan tidak ditemukan." }, { status: 404 });
   if (inv.userId !== user.id && user.role !== "admin") {
     return NextResponse.json({ error: "Undangan ini bukan milik Anda." }, { status: 403 });

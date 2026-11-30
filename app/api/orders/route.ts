@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser, uid } from "@/lib/auth";
 import { createSnapTransaction, isMidtransConfigured } from "@/lib/midtrans";
+import { getCarriedDraft } from "@/lib/draftCarry";
+import { requestOrigin } from "@/lib/origin";
 import { effectiveStatus, logActivity, readDB, writeDB } from "@/lib/store";
 import type { Order, Payment } from "@/lib/types";
 
@@ -25,7 +27,19 @@ export async function POST(req: Request) {
   let kind: "new" | "extension" | "activation" = "new";
   let itemTemplateId = templateId;
   if (invitationId) {
-    const inv = db.invitations.find((i) => i.id === invitationId);
+    let inv = db.invitations.find((i) => i.id === invitationId);
+    if (!inv) {
+      // Self-healing beda instance untuk checkout aktivasi draft: ambil
+      // draft dari cookie draft_carry (sudah terverifikasi id + pemilik)
+      // dan masukkan ke DB instance ini sebelum order dibuat.
+      const carried = await getCarriedDraft(invitationId, user.id);
+      if (carried) {
+        db.invitations.unshift(carried);
+        logActivity(db, user.id, "self_heal_draft", "invitations", carried.id,
+          "Draft dimasukkan dari cookie draft_carry saat checkout (beda instance)");
+        inv = carried;
+      }
+    }
     if (!inv) return NextResponse.json({ error: "Undangan tidak ditemukan." }, { status: 404 });
     if (inv.userId !== user.id && user.role !== "admin") {
       return NextResponse.json({ error: "Undangan ini bukan milik Anda." }, { status: 403 });
@@ -100,6 +114,7 @@ export async function POST(req: Request) {
         grossAmount: pkg.price,
         customerName: user.name,
         customerEmail: user.email,
+        origin: requestOrigin(req),
       });
       payment.externalReference = snap.token;
       payment.paymentResponse = { snap_token: snap.token };

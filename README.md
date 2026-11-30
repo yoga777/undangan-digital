@@ -54,7 +54,8 @@ berjalan dalam **mode demo** dengan data persisten di `data/db.json`
   halaman pemberitahuan ramah “Login Google belum dikonfigurasi”.
   Cara pasang kunci: Google Cloud Console → APIs & Services → Credentials →
   Create Credentials → OAuth client ID (Web application) → Authorized
-  redirect URI: `{APP_URL}/api/auth/google/callback` → salin Client ID &
+  redirect URI: `{domain-live}/api/auth/google/callback` (dibuat dari
+  origin request; `APP_URL` hanya override opsional) → salin Client ID &
   Secret ke `.env.local`. Nanti di mode Supabase, fitur ini setara dengan
   mengaktifkan provider Google di Supabase Auth.
 - **Verifikasi email saat daftar** — registrasi membuat akun
@@ -65,6 +66,15 @@ berjalan dalam **mode demo** dengan data persisten di `data/db.json`
   `lib/mail.ts` (`sendVerificationEmail`): bila `RESEND_API_KEY` terisi,
   email dikirim sungguhan via Resend; bila tidak, **mode demo** — tautan
   ditampilkan di UI berlabel jelas dan dicatat di log server.
+  **Token verifikasi bersifat mandiri (self-contained):** payload
+  pendaftaran ditandatangani HMAC (`lib/auth.ts`), dan tautannya dibangun
+  dari origin request (`lib/origin.ts`) — bukan lagi dari `APP_URL`/
+  localhost. Endpoint verifikasi memvalidasi tanda tangan token itu
+  sendiri; bila record user belum ada di instance yang melayani (kasus
+  beda instance serverless, DB demo per-instance di `/tmp`), akun
+  terverifikasi dibuat langsung dari payload token. Alur daftar →
+  verifikasi → login karena itu tahan berpindah instance di Vercel.
+  `APP_URL` kini hanya override opsional.
 - **Preview password** — semua field password (login & register) punya
   tombol mata (lihat/sembunyikan kata sandi) di `components/PasswordInput.tsx`.
 
@@ -112,7 +122,7 @@ SUPABASE_SERVICE_ROLE_KEY=...
 MIDTRANS_SERVER_KEY=SB-Mid-server-...   # Midtrans Sandbox > Settings > Access Keys
 MIDTRANS_CLIENT_KEY=SB-Mid-client-...
 NEXT_PUBLIC_MIDTRANS_CLIENT_KEY=SB-Mid-client-...
-APP_URL=http://localhost:3000
+APP_URL=                               # opsional: override origin publik (default: dari request)
 GOOGLE_CLIENT_ID=...                   # Google Cloud Console (OAuth client Web)
 GOOGLE_CLIENT_SECRET=...
 RESEND_API_KEY=...                      # opsional; tanpa ini verifikasi email mode demo

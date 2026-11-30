@@ -17,11 +17,14 @@ export async function createSnapTransaction(params: {
   grossAmount: number;
   customerName: string;
   customerEmail: string;
+  // Origin publik aplikasi dari request pemanggil (lib/origin.ts), agar
+  // callback selesai tidak menunjuk localhost di produksi.
+  origin: string;
 }): Promise<{ token: string; redirectUrl: string }> {
   const serverKey = process.env.MIDTRANS_SERVER_KEY;
   if (!serverKey) throw new Error("MIDTRANS_SERVER_KEY belum diatur");
   const auth = Buffer.from(serverKey + ":").toString("base64");
-  const appUrl = process.env.APP_URL ?? "http://localhost:3000";
+  const appUrl = params.origin.replace(/\/+$/, "");
   const res = await fetch(SNAP_URL, {
     method: "POST",
     headers: {

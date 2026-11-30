@@ -1,12 +1,12 @@
 import crypto from "crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { appUrl } from "@/lib/mail";
+import { requestOrigin } from "@/lib/origin";
 
 // Memulai alur OAuth 2.0 Google.
 // Bila GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET belum diisi, tampilkan
 // halaman pemberitahuan yang ramah (BUKAN error 500 / jalan buntu).
-export async function GET() {
+export async function GET(req: Request) {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
   if (!clientId || !clientSecret) {
@@ -37,7 +37,7 @@ export async function GET() {
   });
   const params = new URLSearchParams({
     client_id: clientId,
-    redirect_uri: `${appUrl()}/api/auth/google/callback`,
+    redirect_uri: `${requestOrigin(req)}/api/auth/google/callback`,
     response_type: "code",
     scope: "openid email profile",
     state,

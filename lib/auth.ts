@@ -32,6 +32,26 @@ function sign(payloadPart: string): string {
     .digest("base64url");
 }
 
+// Helper tanda tangan generik (HMAC yang sama seperti sesi & token
+// verifikasi) untuk token mandiri lain — saat ini dipakai cookie
+// "draft_carry" (lib/draftCarry.ts).
+export function signTokenPayload(payloadPart: string): string {
+  return sign(payloadPart);
+}
+
+export function verifyTokenSignature(
+  payloadPart: string,
+  signature: string
+): boolean {
+  const expected = sign(payloadPart);
+  const sigBuf = Buffer.from(signature);
+  const expBuf = Buffer.from(expected);
+  return (
+    sigBuf.length === expBuf.length &&
+    crypto.timingSafeEqual(sigBuf, expBuf)
+  );
+}
+
 export async function createSession(userId: string): Promise<string> {
   const payload = {
     uid: userId,
@@ -49,6 +69,84 @@ export async function createSession(userId: string): Promise<string> {
     maxAge: SESSION_MAX_AGE_SECONDS,
   });
   return token;
+}
+
+// ---------------------------------------------------------------------------
+// Token verifikasi email MANDIRI (self-contained), ditandatangani HMAC yang
+// sama seperti cookie sesi.
+//
+// Masalah lama: token verifikasi berupa string acak yang hanya disimpan di
+// DB lokal (di Vercel: file /tmp PER-INSTANCE). User mendaftar di instance
+// A, membuka tautan dan dilayani instance B yang DB-nya masih seed kosong
+// -> "Tautan verifikasi tidak valid". Sekarang payload pendaftaran
+// { name, email, phone, passwordHash, exp } ikut di dalam token yang
+// ditandatangani server: endpoint verifikasi cukup memvalidasi tanda
+// tangan, lalu menandai user terverifikasi bila record-nya ada, atau
+// MEMBUAT akun terverifikasi dari payload bila record-nya belum ada di
+// instance ini. Alur daftar -> verifikasi -> login jadi tahan beda
+// instance tanpa database bersama.
+// ---------------------------------------------------------------------------
+export interface EmailVerificationPayload {
+  name: string;
+  email: string;
+  phone: string;
+  passwordHash: string;
+  exp: number; // unix seconds
+}
+
+export function createEmailVerificationToken(
+  data: Omit<EmailVerificationPayload, "exp">,
+  ttlSeconds = 60 * 60 * 24 // 24 jam
+): string {
+  const payload: EmailVerificationPayload = {
+    ...data,
+    exp: Math.floor(Date.now() / 1000) + ttlSeconds,
+  };
+  const payloadPart = Buffer.from(JSON.stringify(payload), "utf-8").toString(
+    "base64url"
+  );
+  return `${payloadPart}.${sign(payloadPart)}`;
+}
+
+export type ParseVerificationResult =
+  | { status: "ok"; payload: EmailVerificationPayload }
+  | { status: "expired" }
+  | { status: "invalid" };
+
+export function parseEmailVerificationToken(
+  token: string
+): ParseVerificationResult {
+  const parts = token.split(".");
+  if (parts.length !== 2) return { status: "invalid" };
+  const [payloadPart, signature] = parts;
+  const expected = sign(payloadPart);
+  const sigBuf = Buffer.from(signature);
+  const expBuf = Buffer.from(expected);
+  if (
+    sigBuf.length !== expBuf.length ||
+    !crypto.timingSafeEqual(sigBuf, expBuf)
+  ) {
+    return { status: "invalid" };
+  }
+  let payload: Partial<EmailVerificationPayload>;
+  try {
+    payload = JSON.parse(
+      Buffer.from(payloadPart, "base64url").toString("utf-8")
+    ) as Partial<EmailVerificationPayload>;
+  } catch {
+    return { status: "invalid" };
+  }
+  if (
+    typeof payload.name !== "string" ||
+    typeof payload.email !== "string" ||
+    typeof payload.phone !== "string" ||
+    typeof payload.passwordHash !== "string" ||
+    typeof payload.exp !== "number"
+  ) {
+    return { status: "invalid" };
+  }
+  if (payload.exp < Math.floor(Date.now() / 1000)) return { status: "expired" };
+  return { status: "ok", payload: payload as EmailVerificationPayload };
 }
 
 export async function destroySession(): Promise<void> {

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import PublicInvitation from "@/components/PublicInvitation";
 import { getCurrentUser } from "@/lib/auth";
+import { getCarriedDraft } from "@/lib/draftCarry";
 import { readDB } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +16,12 @@ export default async function PreviewInvitationPage({
   if (!user) redirect("/login");
   const { id } = await params;
   const db = await readDB();
-  const inv = db.invitations.find((i) => i.id === id);
+  let inv = db.invitations.find((i) => i.id === id);
+  if (!inv) {
+    // Sama seperti halaman editor: draft baru dari instance lain dibaca
+    // dari cookie draft_carry sebelum 404.
+    inv = (await getCarriedDraft(id, user.id)) ?? undefined;
+  }
   if (!inv) notFound();
   if (inv.userId !== user.id && user.role !== "admin") notFound();
   const template = db.templates.find((t) => t.id === inv.templateId);

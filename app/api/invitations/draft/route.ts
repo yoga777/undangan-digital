@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser, uid } from "@/lib/auth";
+import {
+  createDraftCarryToken,
+  DRAFT_CARRY_COOKIE,
+  DRAFT_CARRY_MAX_AGE_SECONDS,
+} from "@/lib/draftCarry";
 import { emptyInvitationContent, logActivity, readDB, slugify, writeDB } from "@/lib/store";
 import type { Invitation } from "@/lib/types";
 
@@ -72,5 +77,16 @@ export async function POST(req: Request) {
   logActivity(db, user.id, "create_draft", "invitations", inv.id,
     `Draft gratis dibuat dari template ${template.name}`);
   await writeDB(db);
-  return NextResponse.json({ ok: true, invitationId: inv.id, slug: inv.slug });
+  const res = NextResponse.json({ ok: true, invitationId: inv.id, slug: inv.slug });
+  // Anti-404 beda instance: draft ikut terbawa sebagai cookie mandiri
+  // bertanda tangan (lib/draftCarry.ts). Bila render editor berikutnya
+  // dilayani instance serverless lain yang DB-nya belum punya draft ini,
+  // editor membaca dari cookie dan simpan pertama menyembuhkan DB-nya.
+  res.cookies.set(DRAFT_CARRY_COOKIE, createDraftCarryToken(inv), {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: DRAFT_CARRY_MAX_AGE_SECONDS,
+  });
+  return res;
 }

@@ -11,14 +11,15 @@
 //   "mode demo" — supaya alur verifikasi tetap bisa diuji end-to-end.
 // Untuk provider lain (SMTP/SendGrid/dll), ganti isi fungsi ini saja;
 // pemanggilnya tidak berubah.
+//
+// TAUTAN dibangun oleh PEMANGGIL dari origin request yang masuk
+// (lib/origin.ts -> requestOrigin), lalu diteruskan ke fungsi ini. File
+// ini tidak lagi menebak base URL sendiri (dulu fallback localhost dari
+// APP_URL membuat tautan verifikasi rusak di domain live).
 // ---------------------------------------------------------------------------
 
-export function appUrl(): string {
-  return (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
-}
-
-export function verificationUrl(token: string): string {
-  return `${appUrl()}/verify-email?token=${encodeURIComponent(token)}`;
+export function verificationUrl(origin: string, token: string): string {
+  return `${origin.replace(/\/+$/, "")}/verify-email?token=${encodeURIComponent(token)}`;
 }
 
 export interface SendVerificationResult {
@@ -29,9 +30,8 @@ export interface SendVerificationResult {
 export async function sendVerificationEmail(
   email: string,
   name: string,
-  token: string
+  link: string
 ): Promise<SendVerificationResult> {
-  const link = verificationUrl(token);
   const apiKey = process.env.RESEND_API_KEY;
   if (apiKey) {
     try {
