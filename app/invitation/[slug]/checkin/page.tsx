@@ -2,6 +2,7 @@
 
 import { Suspense, use, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { useConfirm } from "@/components/ConfirmProvider";
 
 // Fase C — Halaman check-in tamu (dibuka dari QR di meja penerima tamu /
 // tautan kode). Menampilkan layar sambutan besar berisi nama tamu dan nama
@@ -17,6 +18,7 @@ interface CheckinResult {
 }
 
 function CheckinInner({ slug }: { slug: string }) {
+  const confirm = useConfirm();
   const searchParams = useSearchParams();
   const kode = (searchParams.get("kode") ?? "").toUpperCase();
   const [state, setState] = useState<"loading" | "ok" | "error">("loading");
@@ -52,6 +54,19 @@ function CheckinInner({ slug }: { slug: string }) {
     else setState("error");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kode, slug]);
+
+  // Check-in manual (kode diketik) wajib konfirmasi dulu. Alur otomatis dari
+  // pindaian QR (?kode=) SENGAJA tetap instan tanpa modal — layar sapa harus
+  // muncul seketika dan check-in bersifat idempoten (pindai ulang aman).
+  async function manualCheckin(code: string) {
+    const ok = await confirm({
+      title: "Check-in dengan kode ini?",
+      message: `Kehadiran untuk kode ${code} akan dicatat sekarang.`,
+      confirmLabel: "Ya, Check-in",
+    });
+    if (!ok) return;
+    doCheckin(code);
+  }
 
   const bg = result?.backgroundColor ?? "#FAF6EF";
   const fg = result?.textColor ?? "#2B2622";
@@ -103,7 +118,7 @@ function CheckinInner({ slug }: { slug: string }) {
             className="mt-8 flex flex-wrap justify-center gap-2"
             onSubmit={(e) => {
               e.preventDefault();
-              if (manualCode.trim()) doCheckin(manualCode.trim().toUpperCase());
+              if (manualCode.trim()) manualCheckin(manualCode.trim().toUpperCase());
             }}
           >
             <input

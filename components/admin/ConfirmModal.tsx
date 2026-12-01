@@ -7,6 +7,7 @@ export default function ConfirmModal({
   title,
   message,
   confirmLabel = "Ya, Lanjutkan",
+  danger = true,
   busy,
   onCancel,
   onConfirm,
@@ -15,6 +16,10 @@ export default function ConfirmModal({
   title: string;
   message: string;
   confirmLabel?: string;
+  // danger=true (bawaan, perilaku lama): tombol konfirmasi merah untuk aksi
+  // destruktif. danger=false: tombol aksen platform untuk aksi biasa
+  // (simpan, buat, keluar, kirim).
+  danger?: boolean;
   busy?: boolean;
   onCancel: () => void;
   onConfirm: () => void;
@@ -38,7 +43,9 @@ export default function ConfirmModal({
             type="button"
             onClick={onConfirm}
             disabled={busy}
-            className="rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+            className={`rounded-full px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 ${
+              danger ? "bg-red-600 hover:bg-red-700" : "bg-gold hover:opacity-90"
+            }`}
           >
             {busy ? "Memproses…" : confirmLabel}
           </button>

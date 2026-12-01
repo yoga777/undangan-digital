@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Invitation, InvitationLanguage, InvitationTemplate } from "@/lib/types";
 import { MUSIC_LIBRARY } from "@/lib/music";
+import { useConfirm } from "@/components/ConfirmProvider";
 
 const inputCls = "w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm";
 const labelCls = "mb-1 block text-xs font-medium uppercase tracking-wide text-stone-500";
@@ -37,6 +38,7 @@ export default function EditorForm({
   invitation: Invitation;
   template: InvitationTemplate;
 }) {
+  const confirm = useConfirm();
   const [name, setName] = useState(invitation.name);
   const [content, setContent] = useState(invitation.content);
   const [design, setDesign] = useState(invitation.design);
@@ -52,6 +54,12 @@ export default function EditorForm({
     setContent((prev) => ({ ...prev, [key]: value }));
 
   async function save() {
+    const ok = await confirm({
+      title: "Simpan perubahan undangan?",
+      message: "Seluruh perubahan pada formulir ini akan disimpan dan menggantikan isi undangan yang tersimpan sebelumnya.",
+      confirmLabel: "Ya, Simpan",
+    });
+    if (!ok) return;
     setSaving(true);
     setMessage("");
     setError("");

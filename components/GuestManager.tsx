@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { InvitationGuest } from "@/lib/types";
+import { useConfirm } from "@/components/ConfirmProvider";
 
 const inputCls = "w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm";
 const labelCls = "mb-1 block text-xs font-medium uppercase tracking-wide text-stone-500";
@@ -16,6 +17,7 @@ export default function GuestManager({
   slug: string;
   initialGuests: InvitationGuest[];
 }) {
+  const confirm = useConfirm();
   const [guests, setGuests] = useState<InvitationGuest[]>(initialGuests);
   const [name, setName] = useState("");
   const [group, setGroup] = useState("");
@@ -24,7 +26,6 @@ export default function GuestManager({
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [origin, setOrigin] = useState("");
 
   useEffect(() => {
@@ -44,6 +45,12 @@ export default function GuestManager({
   async function addSingle(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim()) return;
+    const ok = await confirm({
+      title: "Tambah tamu ini?",
+      message: `“${name.trim()}” akan ditambahkan ke daftar tamu dan otomatis mendapat kode & QR check-in.`,
+      confirmLabel: "Ya, Tambah",
+    });
+    if (!ok) return;
     setBusy(true);
     setError("");
     setMessage("");
@@ -66,6 +73,13 @@ export default function GuestManager({
   async function addBulk(e: React.FormEvent) {
     e.preventDefault();
     if (!bulk.trim()) return;
+    const count = bulk.split("\n").map((s) => s.trim()).filter(Boolean).length;
+    const ok = await confirm({
+      title: `Tambah ${count} tamu sekaligus?`,
+      message: "Setiap nama akan ditambahkan ke daftar tamu dan otomatis mendapat kode & QR check-in.",
+      confirmLabel: "Ya, Tambah Semua",
+    });
+    if (!ok) return;
     setBusy(true);
     setError("");
     setMessage("");
@@ -86,6 +100,12 @@ export default function GuestManager({
   }
 
   async function manualCheckin(g: InvitationGuest) {
+    const ok = await confirm({
+      title: `Check-in manual untuk “${g.name}”?`,
+      message: "Kehadiran tamu ini akan dicatat sekarang, seolah ia memindai QR di meja penerima tamu.",
+      confirmLabel: "Ya, Check-in",
+    });
+    if (!ok) return;
     setError("");
     const res = await fetch(`/api/invitations/${invitationId}/guests/${g.id}`, { method: "POST" });
     const data = await res.json().catch(() => ({}));
@@ -102,10 +122,16 @@ export default function GuestManager({
   }
 
   async function removeGuest(g: InvitationGuest) {
+    const ok = await confirm({
+      title: `Hapus tamu “${g.name}”?`,
+      message: "Tamu ini akan dihapus dari daftar beserta kode check-in-nya. Tindakan ini tidak bisa dibatalkan.",
+      confirmLabel: "Ya, Hapus",
+      danger: true,
+    });
+    if (!ok) return;
     setError("");
     const res = await fetch(`/api/invitations/${invitationId}/guests/${g.id}`, { method: "DELETE" });
     const data = await res.json().catch(() => ({}));
-    setConfirmDeleteId(null);
     if (!res.ok) {
       setError(data.error ?? "Gagal menghapus tamu.");
       return;
@@ -240,32 +266,13 @@ export default function GuestManager({
                         Check-in Manual
                       </button>
                     )}
-                    {confirmDeleteId === g.id ? (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => removeGuest(g)}
-                          className="rounded-full bg-red-600 px-3 py-1.5 text-xs font-semibold text-white"
-                        >
-                          Ya, Hapus
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteId(null)}
-                          className="rounded-full border border-stone-300 px-3 py-1.5 text-xs font-medium"
-                        >
-                          Batal
-                        </button>
-                      </>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setConfirmDeleteId(g.id)}
-                        className="rounded-full border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
-                      >
-                        Hapus
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => removeGuest(g)}
+                      className="rounded-full border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
+                    >
+                      Hapus
+                    </button>
                   </div>
                 </td>
               </tr>

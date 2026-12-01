@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useConfirm } from "@/components/ConfirmProvider";
 
 export default function PublishToggle({
   invitationId,
@@ -13,10 +14,26 @@ export default function PublishToggle({
   canPublish: boolean;
 }) {
   const router = useRouter();
+  const confirm = useConfirm();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   async function toggle() {
+    const ok = await confirm(
+      published
+        ? {
+            title: "Batalkan publikasi undangan?",
+            message: "Undangan tidak lagi bisa dibuka tamu lewat tautan publik sampai diterbitkan kembali.",
+            confirmLabel: "Ya, Batalkan Publikasi",
+            danger: true,
+          }
+        : {
+            title: "Publikasikan undangan?",
+            message: "Undangan akan bisa dibuka oleh siapa pun yang memiliki tautannya.",
+            confirmLabel: "Ya, Publikasikan",
+          }
+    );
+    if (!ok) return;
     setBusy(true);
     setError("");
     const res = await fetch(`/api/invitations/${invitationId}/publish`, {

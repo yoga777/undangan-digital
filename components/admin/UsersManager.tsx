@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import ConfirmModal, { FormModal, btnDanger, btnGhost, btnPrimary, inputCls, labelCls } from "./ConfirmModal";
+import { useConfirm } from "@/components/ConfirmProvider";
 import { adminApi, errMsg } from "./api";
 
 export interface AdminUserRow {
@@ -26,6 +27,7 @@ export default function UsersManager({
   currentUserId: string;
 }) {
   const router = useRouter();
+  const askConfirm = useConfirm();
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<AdminUserRow | null>(null);
   const [form, setForm] = useState({ name: "", phone: "", role: "user", status: "active" });
@@ -49,6 +51,12 @@ export default function UsersManager({
   async function saveEdit(e: React.FormEvent) {
     e.preventDefault();
     if (!editing) return;
+    const confirmed = await askConfirm({
+      title: "Simpan perubahan pengguna?",
+      message: `Perubahan pada akun ${editing.email} akan disimpan.`,
+      confirmLabel: "Ya, Simpan",
+    });
+    if (!confirmed) return;
     setBusy(true);
     setError("");
     const { ok, data } = await adminApi(`/api/admin/users/${editing.id}`, "PATCH", form);

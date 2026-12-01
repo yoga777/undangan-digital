@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import ConfirmModal, { FormModal, btnDanger, btnGhost, btnPrimary, inputCls, labelCls } from "./ConfirmModal";
+import { useConfirm } from "@/components/ConfirmProvider";
 import { adminApi, errMsg } from "./api";
 
 export interface AdminTemplateRow {
@@ -48,6 +49,7 @@ export default function TemplatesManager({
   categories: CategoryOption[];
 }) {
   const router = useRouter();
+  const askConfirm = useConfirm();
   const [search, setSearch] = useState("");
   const [modal, setModal] = useState<{ mode: "create" } | { mode: "edit"; tpl: AdminTemplateRow } | null>(null);
   const [form, setForm] = useState(emptyForm);
@@ -76,6 +78,15 @@ export default function TemplatesManager({
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
+    const ok = await askConfirm({
+      title: modal?.mode === "edit" ? "Simpan perubahan template?" : "Buat template baru?",
+      message:
+        modal?.mode === "edit"
+          ? `Perubahan pada template “${form.name}” akan disimpan.`
+          : `Template “${form.name}” akan dibuat (status awal mengikuti pilihan status pada formulir).`,
+      confirmLabel: modal?.mode === "edit" ? "Ya, Simpan" : "Ya, Buat",
+    });
+    if (!ok) return;
     setBusy(true);
     setError("");
     const res =

@@ -2,13 +2,21 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useConfirm } from "@/components/ConfirmProvider";
 
 export default function PayDemoButton({ orderId }: { orderId: string }) {
   const router = useRouter();
+  const confirm = useConfirm();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   async function pay() {
+    const ok = await confirm({
+      title: "Konfirmasi pembayaran simulasi?",
+      message: "Pesanan akan ditandai lunas (mode simulasi) dan undangan langsung diaktifkan.",
+      confirmLabel: "Ya, Bayar",
+    });
+    if (!ok) return;
     setLoading(true);
     setError("");
     const res = await fetch(`/api/orders/${orderId}/pay-demo`, { method: "POST" });

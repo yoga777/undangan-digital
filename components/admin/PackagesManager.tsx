@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import ConfirmModal, { FormModal, btnDanger, btnGhost, btnPrimary, inputCls, labelCls } from "./ConfirmModal";
+import { useConfirm } from "@/components/ConfirmProvider";
 import { adminApi, errMsg } from "./api";
 import { formatRupiah } from "@/lib/format";
 
@@ -21,6 +22,7 @@ const emptyForm = { name: "", durationDays: "30", price: "49000", description: "
 
 export default function PackagesManager({ packages }: { packages: AdminPackageRow[] }) {
   const router = useRouter();
+  const askConfirm = useConfirm();
   const [modal, setModal] = useState<{ mode: "create" } | { mode: "edit"; pkg: AdminPackageRow } | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [confirm, setConfirm] = useState<{ kind: "delete" | "toggle"; pkg: AdminPackageRow } | null>(null);
@@ -48,6 +50,15 @@ export default function PackagesManager({ packages }: { packages: AdminPackageRo
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
+    const ok = await askConfirm({
+      title: modal?.mode === "edit" ? "Simpan perubahan paket?" : "Buat paket baru?",
+      message:
+        modal?.mode === "edit"
+          ? `Perubahan pada paket “${form.name}” akan disimpan dan berlaku untuk pesanan berikutnya.`
+          : `Paket “${form.name}” akan dibuat dengan harga dan durasi sesuai formulir.`,
+      confirmLabel: modal?.mode === "edit" ? "Ya, Simpan" : "Ya, Buat",
+    });
+    if (!ok) return;
     setBusy(true);
     setError("");
     const payload = {

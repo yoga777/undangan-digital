@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import ConfirmModal, { FormModal, btnDanger, btnGhost, btnPrimary, inputCls, labelCls } from "./ConfirmModal";
+import { useConfirm } from "@/components/ConfirmProvider";
 import { adminApi, errMsg } from "./api";
 
 export interface AdminCategoryRow {
@@ -17,6 +18,7 @@ const emptyForm = { name: "", description: "", status: "active" };
 
 export default function CategoriesManager({ categories }: { categories: AdminCategoryRow[] }) {
   const router = useRouter();
+  const confirm = useConfirm();
   const [modal, setModal] = useState<{ mode: "create" } | { mode: "edit"; cat: AdminCategoryRow } | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [confirmDelete, setConfirmDelete] = useState<AdminCategoryRow | null>(null);
@@ -32,6 +34,15 @@ export default function CategoriesManager({ categories }: { categories: AdminCat
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
+    const ok = await confirm({
+      title: modal?.mode === "edit" ? "Simpan perubahan kategori?" : "Buat kategori baru?",
+      message:
+        modal?.mode === "edit"
+          ? `Perubahan pada kategori “${form.name}” akan disimpan.`
+          : `Kategori “${form.name}” akan dibuat dan bisa dipakai mengelompokkan template.`,
+      confirmLabel: modal?.mode === "edit" ? "Ya, Simpan" : "Ya, Buat",
+    });
+    if (!ok) return;
     setBusy(true);
     setError("");
     const res =

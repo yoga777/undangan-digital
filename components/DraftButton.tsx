@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useConfirm } from "@/components/ConfirmProvider";
 
 // Fase A — tombol "Coba Gratis": membuat draft undangan gratis dari
 // template ini lalu membuka editor. Belum login → diarahkan ke /login.
@@ -21,10 +22,18 @@ export default function DraftButton({
   brideName?: string;
 }) {
   const router = useRouter();
+  const confirm = useConfirm();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   async function create() {
+    const ok = await confirm({
+      title: "Buat draft undangan gratis?",
+      message:
+        "Draft undangan dari template ini akan dibuat di akun Anda dan langsung dibuka di editor. Draft belum tampil publik sampai diaktifkan dengan paket.",
+      confirmLabel: "Ya, Buat Draft",
+    });
+    if (!ok) return;
     setLoading(true);
     setError("");
     const res = await fetch("/api/invitations/draft", {

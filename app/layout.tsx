@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import ConfirmProvider from "@/components/ConfirmProvider";
 import Logo from "@/components/Logo";
 import Navbar from "@/components/Navbar";
 import SiteChrome from "@/components/SiteChrome";
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="font-sans antialiased">
+        <ConfirmProvider>
         <SiteChrome
           navbar={<Navbar />}
           footer={
@@ -63,6 +65,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           <main>{children}</main>
         </SiteChrome>
+        </ConfirmProvider>
       </body>
     </html>
   );

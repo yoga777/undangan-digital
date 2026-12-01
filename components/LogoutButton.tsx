@@ -1,10 +1,18 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useConfirm } from "@/components/ConfirmProvider";
 
 export default function LogoutButton() {
   const router = useRouter();
+  const confirm = useConfirm();
   async function logout() {
+    const ok = await confirm({
+      title: "Keluar dari akun?",
+      message: "Anda akan keluar dari sesi ini dan kembali ke halaman utama.",
+      confirmLabel: "Ya, Keluar",
+    });
+    if (!ok) return;
     await fetch("/api/auth/logout", { method: "POST" });
     router.push("/");
     router.refresh();

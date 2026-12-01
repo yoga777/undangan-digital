@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { InvitationDict } from "@/lib/i18n";
 import { getDict } from "@/lib/i18n";
+import { useConfirm } from "@/components/ConfirmProvider";
 
 export default function RsvpForm({
   slug,
@@ -25,6 +26,7 @@ export default function RsvpForm({
       ? "w-full rounded-none py-3 text-sm font-semibold uppercase tracking-widest text-white"
       : "w-full rounded-full py-3 text-sm font-semibold text-white";
   const t = dict ?? getDict("id");
+  const confirm = useConfirm();
   const [name, setName] = useState("");
   const [status, setStatus] = useState("hadir");
   const [count, setCount] = useState(1);
@@ -34,6 +36,12 @@ export default function RsvpForm({
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    const ok = await confirm({
+      title: "Kirim konfirmasi & ucapan?",
+      message: `Kehadiran atas nama “${name.trim()}” beserta ucapan Anda akan dikirim ke mempelai. Pastikan nama dan pilihan kehadiran sudah benar.`,
+      confirmLabel: "Ya, Kirim",
+    });
+    if (!ok) return;
     setError("");
     const res = await fetch(`/api/invitations/by-slug/${slug}/rsvp`, {
       method: "POST",

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { InvitationTemplate, Package } from "@/lib/types";
 import { formatRupiah } from "@/lib/format";
+import { useConfirm } from "@/components/ConfirmProvider";
 
 export default function CheckoutClient({
   template,
@@ -17,11 +18,24 @@ export default function CheckoutClient({
   activationFor?: { id: string; name: string; slug: string };
 }) {
   const router = useRouter();
+  const confirm = useConfirm();
   const [packageId, setPackageId] = useState(packages[1]?.id ?? packages[0]?.id ?? "");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   async function submit() {
+    const pkg = packages.find((p) => p.id === packageId);
+    const kindLabel = activationFor
+      ? "mengaktifkan draft undangan"
+      : extensionFor
+        ? "memperpanjang undangan"
+        : "membuat undangan baru";
+    const ok = await confirm({
+      title: "Buat pesanan ini?",
+      message: `Anda akan ${kindLabel} dengan paket ${pkg?.name ?? ""} (${pkg?.durationDays ?? 0} hari) seharga ${pkg ? formatRupiah(pkg.price) : ""}. Invoice berlaku 24 jam dan masa aktif dihitung sejak pembayaran terkonfirmasi.`,
+      confirmLabel: "Ya, Buat Pesanan",
+    });
+    if (!ok) return;
     setLoading(true);
     setError("");
     const res = await fetch("/api/orders", {
