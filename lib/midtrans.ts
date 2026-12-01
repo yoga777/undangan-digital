@@ -90,18 +90,28 @@ export async function createSnapTransaction(params: {
 }
 
 // Verifikasi signature webhook Midtrans:
-// signature_key = sha512(order_id + status_code + gross_amount + server_key)
+// signature_key = sha512(order_id + status_code + gross_amount + secret)
+// Dashboard Midtrans kini memisahkan kunci: notifikasi HTTP ditandatangani
+// dengan Signature Secret Key (MIDTRANS_SIGNATURE_SECRET_KEY), sedangkan
+// Server Key (MIDTRANS_SERVER_KEY) dipakai membuat transaksi Snap.
+// Sesuai panduan rotasi Midtrans, signature diterima bila cocok dengan
+// SALAH SATU dari kedua kunci itu (masa transisi antar keduanya).
 export function verifyMidtransSignature(payload: {
   order_id: string;
   status_code: string;
   gross_amount: string;
   signature_key: string;
 }): boolean {
-  const serverKey = process.env.MIDTRANS_SERVER_KEY;
-  if (!serverKey) return false;
-  const raw = payload.order_id + payload.status_code + payload.gross_amount + serverKey;
-  const expected = crypto.createHash("sha512").update(raw).digest("hex");
-  const a = Buffer.from(expected);
+  const candidates = [
+    process.env.MIDTRANS_SIGNATURE_SECRET_KEY,
+    process.env.MIDTRANS_SERVER_KEY,
+  ].filter((k): k is string => Boolean(k));
+  if (candidates.length === 0) return false;
   const b = Buffer.from(payload.signature_key ?? "");
-  return a.length === b.length && crypto.timingSafeEqual(a, b);
+  return candidates.some((secret) => {
+    const raw = payload.order_id + payload.status_code + payload.gross_amount + secret;
+    const expected = crypto.createHash("sha512").update(raw).digest("hex");
+    const a = Buffer.from(expected);
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
+  });
 }

@@ -100,7 +100,11 @@ User demo memiliki 2 undangan contoh:
 - **Dengan kunci Midtrans**: checkout membuat transaksi Snap asli, user
   membayar di halaman Midtrans, dan aktivasi HANYA terjadi lewat
   `POST /api/payments/webhook` setelah **verifikasi signature**
-  `sha512(order_id + status_code + gross_amount + server_key)`.
+  `sha512(order_id + status_code + gross_amount + secret)`. Notifikasi
+  ditandatangani Midtrans dengan **Signature Secret Key**
+  (`MIDTRANS_SIGNATURE_SECRET_KEY`); signature diterima bila cocok dengan
+  kunci itu ATAU dengan Server Key (fallback masa transisi, sesuai panduan
+  rotasi Midtrans). Server Key hanya dipakai membuat transaksi Snap.
   Environment (sandbox/produksi) **terdeteksi otomatis dari prefix Server
   Key**: `SB-Mid-server-…` → sandbox, `Mid-server-…` → produksi.
   `MIDTRANS_IS_PRODUCTION` tidak lagi wajib diatur (hanya fallback bila
@@ -117,15 +121,22 @@ User demo memiliki 2 undangan contoh:
 
 ## Menghubungkan Kunci Asli
 
-Salin `.env.example` menjadi `.env.local`, lalu isi:
+Salin `.env.example` menjadi `.env.local`, lalu isi. Khusus Midtrans, tiga
+nilai yang perlu diatur (di Vercel: Project Settings → Environment
+Variables): `MIDTRANS_SERVER_KEY` (Server Key — untuk membuat transaksi
+Snap), `MIDTRANS_CLIENT_KEY` / `NEXT_PUBLIC_MIDTRANS_CLIENT_KEY` (Client
+Key), dan `MIDTRANS_SIGNATURE_SECRET_KEY` (Signature Secret Key — untuk
+memverifikasi notifikasi pembayaran). Ketiganya dari Midtrans Dashboard →
+Settings → Access Keys pada environment yang sama.
 
 ```
 NEXT_PUBLIC_SUPABASE_URL=...            # Supabase > Settings > API
 NEXT_PUBLIC_SUPABASE_ANON_KEY=...
 SUPABASE_SERVICE_ROLE_KEY=...
-MIDTRANS_SERVER_KEY=SB-Mid-server-...   # Midtrans Sandbox > Settings > Access Keys
-MIDTRANS_CLIENT_KEY=SB-Mid-client-...   # (prefix SB- = sandbox; tanpa SB- = produksi —
+MIDTRANS_SERVER_KEY=SB-Mid-server-...   # Server Key (salah satu yang dibuat) — Midtrans Sandbox > Settings > Access Keys
+MIDTRANS_CLIENT_KEY=SB-Mid-client-...   # Client Key (prefix SB- = sandbox; tanpa SB- = produksi —
 NEXT_PUBLIC_MIDTRANS_CLIENT_KEY=SB-Mid-client-...   #  environment terdeteksi otomatis dari prefix Server Key)
+MIDTRANS_SIGNATURE_SECRET_KEY=...       # Signature Secret Key — hanya untuk verifikasi notifikasi/webhook
 APP_URL=                               # opsional: override origin publik (default: dari request)
 GOOGLE_CLIENT_ID=...                   # Google Cloud Console (OAuth client Web)
 GOOGLE_CLIENT_SECRET=...
