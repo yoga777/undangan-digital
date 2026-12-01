@@ -180,7 +180,60 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 5) TESTIMONI */}
+      {/* 5) PERNYATAAN — ala Velox: menyebar itu mudah, mengesankan itu sulit */}
+      <section className="border-t border-stone-200 bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-14 text-center sm:py-20">
+          <p className="text-xs uppercase tracking-[0.3em] text-gold">Kenapa UndanganKita</p>
+          <h2 className="mx-auto mt-4 max-w-3xl font-display text-4xl leading-tight sm:text-5xl">
+            Menyebar undangan itu mudah.
+            <span className="mt-1 block text-gold">Membuat tamu merasa dihargai, itu yang sulit.</span>
+          </h2>
+          <p className="mx-auto mt-5 max-w-2xl text-stone-600">
+            Siapa pun bisa mengirim tautan. Yang membedakan adalah detailnya — dan
+            detail itulah yang kami kejar satu per satu.
+          </p>
+          <div className="mx-auto mt-12 grid max-w-4xl gap-x-10 gap-y-8 text-left sm:grid-cols-2">
+            {[
+              [
+                "Nama tamu tertulis personal",
+                "Setiap tamu menerima tautan dengan namanya sendiri — bukan sekadar \u201CTamu Undangan\u201D.",
+              ],
+              [
+                "RSVP & ucapan tidak hilang",
+                "Konfirmasi kehadiran dan buku tamu tersimpan aman, terbaca utuh kapan pun kamu cek.",
+              ],
+              [
+                "Disambut namanya saat tiba",
+                "QR check-in menampilkan nama tamu di layar sapa begitu ia tiba di lokasi acara.",
+              ],
+              [
+                "Rapi di semua ukuran layar",
+                "Musik, hitung mundur, amplop digital, dan galeri tampil pas di ponsel maupun desktop.",
+              ],
+            ].map(([t, d]) => (
+              <div key={t} className="flex gap-3">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-gold">
+                  <circle cx="10" cy="10" r="9" stroke="currentColor" strokeWidth="1.5" />
+                  <path d="M6.5 10.2l2.3 2.3 4.7-4.9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <div>
+                  <h3 className="font-display text-lg leading-snug">{t}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-stone-500">{d}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="mt-12 text-stone-600">Detail seperti ini tidak perlu kamu urus sendiri.</p>
+          <a
+            href="#katalog"
+            className="mt-4 inline-block rounded-full bg-gold px-6 py-3 text-sm font-semibold text-white hover:opacity-90"
+          >
+            Coba Gratis — Buat Undangan
+          </a>
+        </div>
+      </section>
+
+      {/* 6) TESTIMONI */}
       <section className="border-t border-stone-200 bg-cream">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
           <h2 className="text-center font-display text-3xl">Kata Mereka</h2>
@@ -202,7 +255,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 6) PAKET & PERBANDINGAN */}
+      {/* 7) PAKET & PERBANDINGAN */}
       <section id="paket" className="border-t border-stone-200 bg-white">
         <div className="mx-auto max-w-6xl scroll-mt-20 px-4 py-10 sm:py-14">
           <h2 className="text-center font-display text-3xl">Paket & Harga</h2>
@@ -252,7 +305,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 7) FAQ */}
+      {/* 8) FAQ */}
       <section className="mx-auto max-w-3xl px-4 py-10 sm:py-14">
         <h2 className="text-center font-display text-3xl">Sering Ditanyakan</h2>
         <div className="mt-8 space-y-3">
@@ -268,7 +321,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 8) CTA WHATSAPP ADMIN */}
+      {/* 9) CTA WHATSAPP ADMIN */}
       <section className="border-t border-stone-200 bg-cream">
         <div className="mx-auto max-w-3xl px-4 py-10 text-center sm:py-14">
           <h2 className="font-display text-3xl">Masih Ragu?</h2>
