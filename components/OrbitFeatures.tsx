@@ -147,57 +147,80 @@ export default function OrbitFeatures({ features }: { features: OrbitFeature[] }
     }
     const wrap = wrapRef.current;
     if (!wrap) return;
+    const sticky = wrap.firstElementChild as HTMLElement | null;
+
+    // Kehalusan ala sumbernya (Framer): progres scroll tidak ditempel 1:1,
+    // melainkan dikejar dengan pegas (spring) setiap frame — kartu meluncur
+    // dengan inersia dan berhenti perlahan, tidak menyentak mengikuti
+    // scroll yang kasar. Loop rAF hanya bekerja saat section dekat layar.
+    let target = 0;
+    let display = -1; // -1 = belum pernah digambar
     let raf = 0;
-    const update = () => {
-      raf = 0;
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
+    let alive = true;
+
+    const measure = () => {
       const r = wrap.getBoundingClientRect();
+      const vh = window.innerHeight;
       const total = r.height - vh;
-      const p = total > 0 ? Math.max(0, Math.min(1, -r.top / total)) : 0;
-      // Terukur di sumber: selama pin, roda berputar ±5,2 langkah (bukan 6
-      // penuh) — kartu depan di kedalaman 20/40/60/80/100% selalu kartu
-      // ke-1/2/3/4/5 dengan sudut ±6–10° dari posisi depan persis.
+      target = total > 0 ? Math.max(0, Math.min(1, -r.top / total)) : 0;
+      return r;
+    };
+
+    const draw = (p: number) => {
+      const vw = window.innerWidth;
+      const vh = sticky ? sticky.clientHeight : window.innerHeight;
       const active = p * 5.2;
-      // Radius: 0 di awal pin, penuh pada ±18% scroll, tetap sampai akhir.
       const g = Math.max(0, Math.min(1, p / 0.18));
       const grow = g * g * (3 - 2 * g);
-      const rf = grow; // 0..1
+      const rf = grow;
       const rx = Math.min(vw * 0.234, 460);
       const ry = vh * 0.243;
+      const fadeIn = Math.min(1, rf * 1.5);
       cardRefs.current.forEach((el, i) => {
         if (!el) return;
-        const a = ((active - i) / n) * Math.PI * 2; // 0 = depan (bawah); berikut dari kiri
-        const depth = (Math.cos(a) + 1) / 2; // 1 depan, 0 belakang
+        const a = ((active - i) / n) * Math.PI * 2;
+        const depth = (Math.cos(a) + 1) / 2;
         const stackX = (i - (n - 1) / 2) * 7 * (1 - rf);
         const stackY = i * 2.5 * (1 - rf);
         const x = rx * Math.sin(a) * rf + stackX;
         const y = ry * Math.cos(a) * rf + stackY;
         const scale = (0.52 + 0.48 * depth) * (0.45 + 0.55 * rf);
-        const blur = Math.pow(1 - depth, 0.7) * 11 * rf;
-        const opacity = (0.18 + 0.82 * Math.pow(depth, 1.2)) * Math.min(1, rf * 1.5);
+        const blur = Math.pow(1 - depth, 0.7) * 10 * rf;
+        const opacity = (0.12 + 0.88 * Math.pow(depth, 1.5)) * fadeIn;
         el.style.transform =
-          `translate(-50%, -50%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${scale.toFixed(3)})`;
+          `translate3d(-50%, -50%, 0) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
         el.style.filter = blur > 0.15 ? `blur(${blur.toFixed(1)}px)` : "none";
         el.style.opacity = opacity.toFixed(2);
         el.style.zIndex = String(Math.round(depth * 40));
       });
       if (headRef.current) {
-        // Judul naik 30px sambil menajam selama fase tumbuh yang sama.
         headRef.current.style.opacity = (0.25 + 0.75 * grow).toFixed(2);
         headRef.current.style.transform = `translateY(calc(-50% + ${((1 - grow) * 30).toFixed(1)}px))`;
       }
     };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
+
+    const loop = () => {
+      if (!alive) return;
+      raf = requestAnimationFrame(loop);
+      const r = measure();
+      const vh = window.innerHeight;
+      if (r.bottom < -vh || r.top > vh * 2) return; // jauh dari layar: diam
+      if (display < 0) display = target;
+      const diff = target - display;
+      if (Math.abs(diff) < 0.00005) {
+        if (display !== target) {
+          display = target;
+          draw(display);
+        }
+        return;
+      }
+      display += diff * 0.135; // pegas: kejar target dengan redaman
+      draw(display);
     };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    raf = requestAnimationFrame(loop);
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (raf) cancelAnimationFrame(raf);
+      alive = false;
+      cancelAnimationFrame(raf);
     };
   }, [n]);
 
@@ -236,7 +259,7 @@ export default function OrbitFeatures({ features }: { features: OrbitFeature[] }
                 ref={(el) => {
                   cardRefs.current[i] = el;
                 }}
-                className="absolute left-0 top-0 w-[min(414px,88vw)] will-change-transform"
+                className="absolute left-0 top-0 w-[min(414px,88vw)] will-change-[transform,filter,opacity] [backface-visibility:hidden]"
               >
                 <CardFace {...f} />
               </div>
