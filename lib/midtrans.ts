@@ -4,13 +4,25 @@ import crypto from "crypto";
 // Integrasi Midtrans (Snap) — aktif hanya bila MIDTRANS_SERVER_KEY terisi.
 // Tanpa key, aplikasi memakai mode DEMO (simulasi) yang tetap memanggil
 // activateOrder() yang sama. Lihat app/api/payments/webhook/route.ts.
+// Environment: sandbox secara bawaan; produksi (uang asli) hanya bila
+// MIDTRANS_IS_PRODUCTION="true" DAN server key-nya kunci produksi.
 // ---------------------------------------------------------------------------
 
 export function isMidtransConfigured(): boolean {
   return Boolean(process.env.MIDTRANS_SERVER_KEY);
 }
 
-const SNAP_URL = "https://app.sandbox.midtrans.com/snap/v1/transactions";
+export function isMidtransProduction(): boolean {
+  return process.env.MIDTRANS_IS_PRODUCTION === "true";
+}
+
+export function midtransSnapBase(): string {
+  return isMidtransProduction()
+    ? "https://app.midtrans.com"
+    : "https://app.sandbox.midtrans.com";
+}
+
+const SNAP_URL = `${midtransSnapBase()}/snap/v1/transactions`;
 
 export async function createSnapTransaction(params: {
   orderId: string; // order_number kita

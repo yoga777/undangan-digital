@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import PayDemoButton from "@/components/PayDemoButton";
 import { getCurrentUser } from "@/lib/auth";
-import { isMidtransConfigured } from "@/lib/midtrans";
+import { isMidtransConfigured, isMidtransProduction, midtransSnapBase } from "@/lib/midtrans";
 import { formatDateID, formatRupiah, readDB } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -45,11 +45,11 @@ export default async function PaymentPage({
         ) : midtrans && payment?.externalReference ? (
           <div className="mt-6 text-center">
             <p className="mb-4 text-sm text-stone-500">
-              Transaksi Midtrans (sandbox) sudah dibuat. Selesaikan pembayaran melalui halaman
+              Transaksi Midtrans{isMidtransProduction() ? "" : " (sandbox)"} sudah dibuat. Selesaikan pembayaran melalui halaman
               aman Midtrans — aktivasi terjadi otomatis via webhook terverifikasi.
             </p>
             <a
-              href={`https://app.sandbox.midtrans.com/snap/v2/vtweb/${payment.externalReference}`}
+              href={`${midtransSnapBase()}/snap/v2/vtweb/${payment.externalReference}`}
               className="inline-block w-full rounded-full bg-gold py-3.5 text-sm font-semibold text-white hover:opacity-90"
             >
               Bayar via Midtrans
