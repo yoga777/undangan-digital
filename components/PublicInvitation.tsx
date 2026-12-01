@@ -23,6 +23,7 @@ const FONT_STACK: Record<string, string> = {
   Poppins: "var(--font-poppins)",
   Inter: "var(--font-inter)",
   Quicksand: "var(--font-quicksand)",
+  "Dancing Script": "var(--font-dancing)",
 };
 const fontStack = (name?: string) =>
   (name && FONT_STACK[name]) || (name ? `"${name}", sans-serif` : "inherit");

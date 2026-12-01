@@ -300,6 +300,7 @@ export default function EditorForm({
             <option>Cormorant Garamond</option>
             <option>Great Vibes</option>
             <option>Montserrat</option>
+            <option>Dancing Script</option>
           </select>
         </Field>
         <Field label="Bahasa Undangan">

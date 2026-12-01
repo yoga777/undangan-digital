@@ -53,7 +53,7 @@ export interface TemplateConfig {
   secondaryColor: string;
   backgroundColor: string;
   textColor: string;
-  displayFont: "Playfair Display" | "Cormorant Garamond" | "Great Vibes" | "Montserrat";
+  displayFont: "Playfair Display" | "Cormorant Garamond" | "Great Vibes" | "Montserrat" | "Dancing Script";
   // Font teks isi undangan (nama font Google Fonts, mis. "Poppins").
   bodyFont: string;
   layout: TemplateLayout;

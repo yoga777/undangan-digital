@@ -27,7 +27,7 @@ export interface CategoryOption {
   name: string;
 }
 
-const FONTS = ["Playfair Display", "Cormorant Garamond", "Great Vibes", "Montserrat"];
+const FONTS = ["Playfair Display", "Cormorant Garamond", "Great Vibes", "Montserrat", "Dancing Script"];
 const BODY_FONTS = ["Poppins", "Inter", "Quicksand", "Montserrat"];
 const LAYOUTS = [
   { value: "klasik", label: "Klasik (serif, rata tengah, ornamen)" },
