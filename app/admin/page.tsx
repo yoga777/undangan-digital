@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { orderStatusLabel } from "@/lib/format";
 import { effectiveStatus, formatDateID, formatRupiah, readDB } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -22,6 +23,7 @@ export default async function AdminPage() {
     ["Total Transaksi", db.orders.length],
     ["Pembayaran Berhasil", paidOrders.length],
     ["Pembayaran Pending", db.orders.filter((o) => o.status === "pending").length],
+    ["Menunggu Konfirmasi", db.orders.filter((o) => o.status === "awaiting_confirmation").length],
     ["Total Pendapatan", formatRupiah(revenue)],
   ];
 
@@ -61,7 +63,7 @@ export default async function AdminPage() {
                 <td className={`${td} font-mono text-xs`}>{o.orderNumber}</td>
                 <td className={td}>{db.users.find((u) => u.id === o.userId)?.email ?? o.userId}</td>
                 <td className={td}>{formatRupiah(o.total)}</td>
-                <td className={`${td} capitalize`}>{o.status}</td>
+                <td className={td}>{orderStatusLabel(o.status)}</td>
                 <td className={td}>{formatDateID(o.createdAt)}</td>
               </tr>
             ))}

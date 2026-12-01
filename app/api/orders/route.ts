@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser, uid } from "@/lib/auth";
 import { createSnapTransaction, isMidtransConfigured } from "@/lib/midtrans";
+import { paymentMode } from "@/lib/paymentMode";
 import { getCarriedDraft } from "@/lib/draftCarry";
 import { requestOrigin } from "@/lib/origin";
 import { effectiveStatus, logActivity, readDB, writeDB } from "@/lib/store";
@@ -92,11 +93,15 @@ export async function POST(req: Request) {
   };
   order.items[0].orderId = order.id;
 
+  // Mode pembayaran aktif (lib/paymentMode.ts): PAYMENT_MODE env menang;
+  // "qris" = manual via kode QR statis — order ditandai "qris-manual" dan
+  // TIDAK ada transaksi Snap yang dibuat sama sekali di mode ini.
+  const payMode = paymentMode();
   const payment: Payment = {
     id: uid("pay-"),
     orderId: order.id,
-    paymentMethod: "",
-    paymentGateway: isMidtransConfigured() ? "midtrans" : "demo",
+    paymentMethod: payMode === "qris" ? "qris" : "",
+    paymentGateway: payMode === "qris" ? "qris-manual" : payMode === "midtrans" ? "midtrans" : "demo",
     externalReference: null,
     snapToken: null,
     snapRedirectUrl: null,
@@ -107,10 +112,11 @@ export async function POST(req: Request) {
     createdAt: now.toISOString(),
   };
 
-  // Bila Midtrans terkonfigurasi, buat transaksi Snap sungguhan
+  // Bila mode Midtrans aktif DAN terkonfigurasi, buat transaksi Snap sungguhan
   // (sandbox/produksi dideteksi otomatis dari prefix MIDTRANS_SERVER_KEY, lihat lib/midtrans.ts).
+  // Mode "qris" melewati blok ini sepenuhnya — Snap tidak disentuh.
   let snapRedirectUrl: string | null = null;
-  if (isMidtransConfigured()) {
+  if (payMode === "midtrans" && isMidtransConfigured()) {
     try {
       const snap = await createSnapTransaction({
         orderId: order.orderNumber,
@@ -146,6 +152,7 @@ export async function POST(req: Request) {
     orderId: order.id,
     orderNumber,
     snapRedirectUrl,
-    demoMode: !isMidtransConfigured(),
+    demoMode: payMode === "demo",
+    paymentMode: payMode,
   });
 }

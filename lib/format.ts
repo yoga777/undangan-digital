@@ -1,4 +1,22 @@
 // Helper murni (aman dipakai di Client Component maupun Server Component).
+
+// Label status order untuk semua tampilan (dashboard user, admin, halaman
+// pembayaran). Status BARU wajib ditambah di sini agar tidak pernah tampil
+// sebagai string mentah (mis. "awaiting_confirmation") di UI.
+export const ORDER_STATUS_LABELS: Record<string, string> = {
+  pending: "Pending",
+  awaiting_confirmation: "Menunggu Konfirmasi",
+  paid: "Lunas",
+  failed: "Gagal",
+  expired: "Kedaluwarsa",
+  cancelled: "Dibatalkan",
+  refunded: "Refund",
+};
+
+export function orderStatusLabel(status: string): string {
+  return ORDER_STATUS_LABELS[status] ?? status;
+}
+
 export function formatRupiah(n: number): string {
   return "Rp" + n.toLocaleString("id-ID");
 }

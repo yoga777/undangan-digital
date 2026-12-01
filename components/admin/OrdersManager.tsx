@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import ConfirmModal, { btnDanger, btnGhost, btnPrimary } from "./ConfirmModal";
 import { adminApi, errMsg } from "./api";
-import { formatDateID, formatRupiah } from "@/lib/format";
+import { formatDateID, formatRupiah, orderStatusLabel } from "@/lib/format";
 
 export interface AdminOrderRow {
   id: string;
@@ -72,6 +72,7 @@ export default function OrdersManager({ orders }: { orders: AdminOrderRow[] }) {
         <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="rounded-xl border border-stone-300 px-3 py-2 text-sm">
           <option value="semua">Semua status</option>
           <option value="pending">Pending</option>
+          <option value="awaiting_confirmation">Menunggu Konfirmasi</option>
           <option value="paid">Paid</option>
           <option value="failed">Failed</option>
           <option value="expired">Expired</option>
@@ -95,7 +96,7 @@ export default function OrdersManager({ orders }: { orders: AdminOrderRow[] }) {
           </thead>
           <tbody>
             {filtered.map((o) => (
-              <tr key={o.id} className="border-b border-stone-50 align-top">
+              <tr key={o.id} className={`border-b border-stone-50 align-top ${o.status === "awaiting_confirmation" ? "bg-blue-50/70" : ""}`}>
                 <td className="px-4 py-3 font-mono text-xs">{o.orderNumber}</td>
                 <td className="px-4 py-3">{o.userEmail}</td>
                 <td className="px-4 py-3">{o.itemLabel}</td>
@@ -106,9 +107,12 @@ export default function OrdersManager({ orders }: { orders: AdminOrderRow[] }) {
                   {o.paidAt && <><br /><span className="text-stone-400">lunas {formatDateID(o.paidAt)}</span></>}
                 </td>
                 <td className="px-4 py-3">
-                  <span className={`rounded-full px-2 py-0.5 text-xs font-medium capitalize ${o.status === "paid" ? "bg-emerald-50 text-emerald-700" : o.status === "pending" ? "bg-amber-50 text-amber-700" : "bg-stone-100 text-stone-500"}`}>
-                    {o.status}
+                  <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${o.status === "paid" ? "bg-emerald-50 text-emerald-700" : o.status === "pending" ? "bg-amber-50 text-amber-700" : o.status === "awaiting_confirmation" ? "bg-blue-100 font-semibold text-blue-800 ring-1 ring-blue-300" : "bg-stone-100 text-stone-500"}`}>
+                    {orderStatusLabel(o.status)}
                   </span>
+                  {o.status === "awaiting_confirmation" && (
+                    <span className="mt-1 block text-xs font-medium text-blue-700">Perlu verifikasi mutasi → Tandai Lunas</span>
+                  )}
                 </td>
                 <td className="px-4 py-3">{formatDateID(o.createdAt)}</td>
                 <td className="px-4 py-3">
@@ -118,6 +122,9 @@ export default function OrdersManager({ orders }: { orders: AdminOrderRow[] }) {
                         <button className={btnPrimary} onClick={() => setConfirm({ action: "markPaid", row: o })}>Tandai Lunas</button>
                         <button className={btnGhost} onClick={() => setConfirm({ action: "cancel", row: o })}>Batalkan</button>
                       </>
+                    )}
+                    {o.status === "awaiting_confirmation" && (
+                      <button className={btnPrimary} onClick={() => setConfirm({ action: "markPaid", row: o })}>Tandai Lunas</button>
                     )}
                     {o.status === "paid" && (
                       <button className={btnDanger} onClick={() => setConfirm({ action: "refund", row: o })}>Refund</button>

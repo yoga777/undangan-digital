@@ -92,6 +92,18 @@ User demo memiliki 2 undangan contoh:
 ## Mode Demo vs Produksi
 
 ### Pembayaran
+- **Mode QRIS manual (`PAYMENT_MODE=qris`)**: jalur sementara selama aktivasi
+  channel Midtrans masih menunggu persetujuan. Checkout TIDAK membuat
+  transaksi Midtrans sama sekali (order ditandai gateway `qris-manual`).
+  Halaman pembayaran menampilkan kode QR statis merchant (dari
+  `PAYMENT_QR_IMAGE_URL`, atau file `public/payment-qr.png`), nominal persis
+  yang harus ditransfer, dan nomor invoice untuk catatan transfer. Alurnya:
+  pembeli scan & transfer → menekan **“Saya Sudah Bayar”** (lewat modal
+  konfirmasi) → status order menjadi **Menunggu Konfirmasi**
+  (`awaiting_confirmation`) → admin memeriksa mutasi, lalu menekan
+  **“Tandai Lunas”** di `/admin/orders` — tombol itu memanggil
+  `activateOrder()` yang sama (idempoten) sehingga undangan aktif persis
+  seperti pembayaran otomatis. Undangan TIDAK aktif hanya dari klaim pembeli.
 - **Tanpa `MIDTRANS_SERVER_KEY`**: halaman pembayaran menampilkan label jelas
   **“DEMO / SANDBOX-SIMULASI”**. Tombol bayar mensimulasikan pembayaran
   berhasil dan memanggil **fungsi aktivasi yang sama** (`lib/activate.ts`)
@@ -121,7 +133,9 @@ User demo memiliki 2 undangan contoh:
 
 ## Menghubungkan Kunci Asli
 
-Salin `.env.example` menjadi `.env.local`, lalu isi. Khusus Midtrans, tiga
+Salin `.env.example` menjadi `.env.local`, lalu isi. Untuk mode QRIS manual
+cukup atur `PAYMENT_MODE=qris` dan pasang gambar QRIS (`PAYMENT_QR_IMAGE_URL`
+atau file `public/payment-qr.png`). Khusus Midtrans, tiga
 nilai yang perlu diatur (di Vercel: Project Settings → Environment
 Variables): `MIDTRANS_SERVER_KEY` (Server Key — untuk membuat transaksi
 Snap), `MIDTRANS_CLIENT_KEY` / `NEXT_PUBLIC_MIDTRANS_CLIENT_KEY` (Client
@@ -154,8 +168,8 @@ saat pengujian lokal).
 | 1 | Registrasi & login user | ✅ (password di-hash scrypt, sesi via cookie httpOnly, verifikasi email wajib, login Google OAuth, preview password) |
 | 2 | Pilih template dari katalog (cari + filter kategori) | ✅ 3 template seed: Elegan Gold, Minimal Putih, Rustic Botanical |
 | 3 | Pilih paket durasi (30/90/180 hari) | ✅ Basic Rp49.000 · Standard Rp99.000 · Premium Rp149.000 |
-| 4 | Melakukan pembayaran | ✅ Midtrans Snap bila kunci ada; simulasi berlabel jelas bila tidak |
-| 5 | Pembayaran berhasil → undangan aktif otomatis | ✅ via `activateOrder()` idempoten (webhook & demo) |
+| 4 | Melakukan pembayaran | ✅ Midtrans Snap bila kunci ada; QRIS manual (`PAYMENT_MODE=qris`: scan QR statis + “Saya Sudah Bayar” + konfirmasi admin); simulasi berlabel jelas bila tidak ada kunci |
+| 5 | Pembayaran berhasil → undangan aktif otomatis | ✅ via `activateOrder()` idempoten (webhook, demo, & “Tandai Lunas” admin untuk QRIS manual) |
 | 6 | Akses editor undangan milik sendiri | ✅ cek kepemilikan di server |
 | 7 | Ubah konten & desain | ✅ mempelai, acara, love story, galeri, musik, amplop, warna, font |
 | 8 | Preview & publikasi | ✅ preview privat + toggle publish |

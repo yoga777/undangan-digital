@@ -27,7 +27,7 @@ export async function POST(
     if (order.status === "paid") {
       return NextResponse.json({ ok: true, alreadyPaid: true, status: order.status });
     }
-    if (order.status !== "pending" && order.status !== "failed" && order.status !== "expired") {
+    if (order.status !== "pending" && order.status !== "awaiting_confirmation" && order.status !== "failed" && order.status !== "expired") {
       return NextResponse.json(
         { error: `Transaksi berstatus ${order.status} tidak bisa ditandai lunas.` },
         { status: 400 }

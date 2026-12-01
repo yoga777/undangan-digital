@@ -65,7 +65,7 @@ create table if not exists public.orders (
   subtotal numeric(12,0) not null default 0,
   total numeric(12,0) not null default 0,
   status text not null default 'pending'
-    check (status in ('pending','paid','failed','expired','refunded','cancelled')),
+    check (status in ('pending','awaiting_confirmation','paid','failed','expired','refunded','cancelled')),
   expired_at timestamptz,
   paid_at timestamptz,
   activated_at timestamptz, -- penanda idempotensi aktivasi (1 order = 1 aktivasi)
@@ -125,6 +125,11 @@ alter table public.invitations
 alter table public.invitations
   add constraint invitations_status_check
   check (status in ('draft','pending_payment','active','expired','suspended','archived'));
+alter table public.orders
+  drop constraint if exists orders_status_check;
+alter table public.orders
+  add constraint orders_status_check
+  check (status in ('pending','awaiting_confirmation','paid','failed','expired','refunded','cancelled'));
 alter table public.invitations add column if not exists pin text;
 alter table public.invitations add column if not exists thank_you_enabled boolean not null default false;
 alter table public.invitations add column if not exists thank_you_message text not null default '';

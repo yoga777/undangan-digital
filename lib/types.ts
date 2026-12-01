@@ -8,6 +8,7 @@ export type InvitationStatus =
   | "archived";
 export type OrderStatus =
   | "pending"
+  | "awaiting_confirmation" // QRIS manual: pembeli mengaku sudah bayar, menunggu admin "Tandai Lunas"
   | "paid"
   | "failed"
   | "expired"
