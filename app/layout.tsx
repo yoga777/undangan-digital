@@ -5,9 +5,25 @@ import SiteChrome from "@/components/SiteChrome";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://undangankita.yogalab.my.id"),
   title: "UndanganKita — Platform Undangan Pernikahan Digital",
   description:
     "Buat undangan pernikahan digital sendiri: pilih template, aktifkan paket, kustomisasi, dan bagikan ke tamu.",
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    url: "https://undangankita.yogalab.my.id",
+    siteName: "UndanganKita",
+    title: "UndanganKita — Platform Undangan Pernikahan Digital",
+    description:
+      "Pilih template, isi data, bagikan ke tamu. Coba gratis — bayar hanya saat siap diaktifkan.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "UndanganKita — Platform Undangan Pernikahan Digital",
+    description:
+      "Pilih template, isi data, bagikan ke tamu. Coba gratis — bayar hanya saat siap diaktifkan.",
+  },
   icons: {
     icon: [
       { url: "/icon.svg", type: "image/svg+xml" },
