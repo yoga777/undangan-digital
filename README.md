@@ -97,10 +97,14 @@ User demo memiliki 2 undangan contoh:
   berhasil dan memanggil **fungsi aktivasi yang sama** (`lib/activate.ts`)
   dengan jalur webhook sungguhan. Aktivasi bersifat **idempoten** — satu
   pembayaran hanya mengaktifkan satu kali (PRD Business Rule #13).
-- **Dengan kunci Midtrans**: checkout membuat transaksi Snap asli (sandbox),
-  user membayar di halaman Midtrans, dan aktivasi HANYA terjadi lewat
+- **Dengan kunci Midtrans**: checkout membuat transaksi Snap asli, user
+  membayar di halaman Midtrans, dan aktivasi HANYA terjadi lewat
   `POST /api/payments/webhook` setelah **verifikasi signature**
   `sha512(order_id + status_code + gross_amount + server_key)`.
+  Environment (sandbox/produksi) **terdeteksi otomatis dari prefix Server
+  Key**: `SB-Mid-server-…` → sandbox, `Mid-server-…` → produksi.
+  `MIDTRANS_IS_PRODUCTION` tidak lagi wajib diatur (hanya fallback bila
+  prefix tidak dikenali).
 
 ### Database
 - Mode demo memakai store JSON server-side (`lib/store.ts`) agar seluruh alur
@@ -120,8 +124,8 @@ NEXT_PUBLIC_SUPABASE_URL=...            # Supabase > Settings > API
 NEXT_PUBLIC_SUPABASE_ANON_KEY=...
 SUPABASE_SERVICE_ROLE_KEY=...
 MIDTRANS_SERVER_KEY=SB-Mid-server-...   # Midtrans Sandbox > Settings > Access Keys
-MIDTRANS_CLIENT_KEY=SB-Mid-client-...
-NEXT_PUBLIC_MIDTRANS_CLIENT_KEY=SB-Mid-client-...
+MIDTRANS_CLIENT_KEY=SB-Mid-client-...   # (prefix SB- = sandbox; tanpa SB- = produksi —
+NEXT_PUBLIC_MIDTRANS_CLIENT_KEY=SB-Mid-client-...   #  environment terdeteksi otomatis dari prefix Server Key)
 APP_URL=                               # opsional: override origin publik (default: dari request)
 GOOGLE_CLIENT_ID=...                   # Google Cloud Console (OAuth client Web)
 GOOGLE_CLIENT_SECRET=...

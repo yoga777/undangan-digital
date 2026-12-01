@@ -4,16 +4,31 @@ import crypto from "crypto";
 // Integrasi Midtrans (Snap) — aktif hanya bila MIDTRANS_SERVER_KEY terisi.
 // Tanpa key, aplikasi memakai mode DEMO (simulasi) yang tetap memanggil
 // activateOrder() yang sama. Lihat app/api/payments/webhook/route.ts.
-// Environment: sandbox secara bawaan; produksi (uang asli) hanya bila
-// MIDTRANS_IS_PRODUCTION="true" DAN server key-nya kunci produksi.
+// Environment DITURUNKAN DARI PREFIX SERVER KEY (prefix selalu menang):
+//   - "SB-Mid-server-…"  → sandbox  (dashboard.sandbox.midtrans.com)
+//   - "Mid-server-…"     → produksi (dashboard.midtrans.com)
+// MIDTRANS_IS_PRODUCTION hanya fallback bila prefix tidak dikenali.
+// Alasannya: 401 dari Snap hampir selalu berarti endpoint tidak cocok
+// dengan environment kunci (kunci sandbox dikirim ke endpoint produksi
+// atau sebaliknya) — deteksi dari prefix meniadakan kelas salah-konfigurasi
+// itu tanpa bergantung pada env terpisah yang bisa lupa diatur.
 // ---------------------------------------------------------------------------
 
 export function isMidtransConfigured(): boolean {
   return Boolean(process.env.MIDTRANS_SERVER_KEY);
 }
 
+// "sandbox" | "production" dari prefix MIDTRANS_SERVER_KEY; env
+// MIDTRANS_IS_PRODUCTION hanya dipakai bila prefix tidak dikenali.
+export function midtransEnvironment(): "sandbox" | "production" {
+  const key = process.env.MIDTRANS_SERVER_KEY ?? "";
+  if (key.startsWith("SB-")) return "sandbox";
+  if (key.startsWith("Mid-server-")) return "production";
+  return process.env.MIDTRANS_IS_PRODUCTION === "true" ? "production" : "sandbox";
+}
+
 export function isMidtransProduction(): boolean {
-  return process.env.MIDTRANS_IS_PRODUCTION === "true";
+  return midtransEnvironment() === "production";
 }
 
 export function midtransSnapBase(): string {
@@ -21,8 +36,6 @@ export function midtransSnapBase(): string {
     ? "https://app.midtrans.com"
     : "https://app.sandbox.midtrans.com";
 }
-
-const SNAP_URL = `${midtransSnapBase()}/snap/v1/transactions`;
 
 export async function createSnapTransaction(params: {
   orderId: string; // order_number kita
@@ -37,7 +50,10 @@ export async function createSnapTransaction(params: {
   if (!serverKey) throw new Error("MIDTRANS_SERVER_KEY belum diatur");
   const auth = Buffer.from(serverKey + ":").toString("base64");
   const appUrl = params.origin.replace(/\/+$/, "");
-  const res = await fetch(SNAP_URL, {
+  // URL dihitung saat pemanggilan (bukan konstanta modul) agar env —
+  // termasuk environment hasil deteksi prefix kunci — selalu dibaca segar.
+  const snapUrl = `${midtransSnapBase()}/snap/v1/transactions`;
+  const res = await fetch(snapUrl, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -58,6 +74,15 @@ export async function createSnapTransaction(params: {
   });
   if (!res.ok) {
     const text = await res.text();
+    if (res.status === 401) {
+      throw new Error(
+        `Midtrans Snap gagal (401): ${text} — Midtrans menolak kunci (401 Unauthorized): ` +
+          `periksa MIDTRANS_SERVER_KEY di Vercel — pastikan itu Server Key (bukan Client Key) ` +
+          `dan salin ulang dari dashboard Midtrans yang sesuai (sandbox: dashboard.sandbox.midtrans.com, ` +
+          `produksi: dashboard.midtrans.com). Environment kini dideteksi otomatis dari prefix kunci ` +
+          `(SB-… = sandbox, Mid-server-… = produksi), jadi 401 biasanya berarti kuncinya sendiri salah tempel.`
+      );
+    }
     throw new Error(`Midtrans Snap gagal (${res.status}): ${text}`);
   }
   const data = (await res.json()) as { token: string; redirect_url: string };

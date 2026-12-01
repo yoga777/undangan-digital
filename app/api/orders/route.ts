@@ -106,7 +106,7 @@ export async function POST(req: Request) {
   };
 
   // Bila Midtrans terkonfigurasi, buat transaksi Snap sungguhan
-  // (sandbox/produksi mengikuti MIDTRANS_IS_PRODUCTION, lihat lib/midtrans.ts).
+  // (sandbox/produksi dideteksi otomatis dari prefix MIDTRANS_SERVER_KEY, lihat lib/midtrans.ts).
   let snapRedirectUrl: string | null = null;
   if (isMidtransConfigured()) {
     try {
