@@ -1,6 +1,6 @@
 import Link from "next/link";
 import CatalogClient from "@/components/CatalogClient";
-import StruggleRotate from "@/components/StruggleRotate";
+import OrbitFeatures from "@/components/OrbitFeatures";
 import { formatRupiah, readDB } from "@/lib/store";
 import { isMidtransConfigured } from "@/lib/midtrans";
 
@@ -13,19 +13,19 @@ const WA_TEXT = encodeURIComponent(
 );
 const WA_LINK = `https://wa.me/${ADMIN_WA}?text=${WA_TEXT}`;
 
-const INCLUDED_FEATURES: { title: string; desc: string; label: string }[] = [
-  { title: "Nama Tamu di Setiap Undangan", desc: "Tautan khusus per tamu, namanya tertulis di sampul undangan.", label: "Semua paket" },
-  { title: "RSVP & Rekap Kehadiran", desc: "Tahu siapa yang hadir dan berapa orang, tercatat otomatis.", label: "Sesuai paket" },
-  { title: "Ucapan & Doa dari Tamu", desc: "Tamu menulis doa langsung di undangan lewat buku tamu.", label: "Semua paket" },
-  { title: "Peta, Hitung Mundur & Kalender", desc: "Tamu diarahkan ke lokasi dan bisa menyimpan tanggal ke kalender sekali ketuk.", label: "Semua paket" },
-  { title: "Amplop Digital", desc: "Nomor rekening & e-wallet dengan tombol salin, tanpa perlu bertanya lagi.", label: "Sesuai paket" },
-  { title: "Foto & Galeri", desc: "Foto sampul, mempelai, dan album kenangan kalian.", label: "Semua paket" },
-  { title: "Kisah Cinta", desc: "Ceritakan perjalanan kalian dalam beberapa bab.", label: "Semua paket" },
-  { title: "Musik Latar", desc: "Tambahkan lagu favorit sebagai pengiring undangan.", label: "Sesuai paket" },
-  { title: "PIN Privat", desc: "Tautan umum dikunci PIN; tautan per-tamu tetap langsung terbuka.", label: "Semua paket" },
-  { title: "Layar Ucapan Hari H", desc: "Ucapan tamu tampil bergantian di TV atau proyektor gedung.", label: "Semua paket" },
-  { title: "Ucapan Terima Kasih", desc: "Setelah acara, halaman berubah menyapa tamu dengan terima kasih.", label: "Semua paket" },
-  { title: "Lacak Siapa Sudah Membuka", desc: "Lihat tamu bernama yang sudah membuka undanganmu dari dashboard.", label: "Semua paket" },
+const INCLUDED_FEATURES: { title: string; desc: string; label: string; icon: string }[] = [
+  { title: "Nama Tamu di Setiap Undangan", icon: "user", desc: "Tautan khusus per tamu, namanya tertulis di sampul undangan.", label: "Semua paket" },
+  { title: "RSVP & Rekap Kehadiran", icon: "clipboard", desc: "Tahu siapa yang hadir dan berapa orang, tercatat otomatis.", label: "Sesuai paket" },
+  { title: "Ucapan & Doa dari Tamu", icon: "chat", desc: "Tamu menulis doa langsung di undangan lewat buku tamu.", label: "Semua paket" },
+  { title: "Peta, Hitung Mundur & Kalender", icon: "calendar", desc: "Tamu diarahkan ke lokasi dan bisa menyimpan tanggal ke kalender sekali ketuk.", label: "Semua paket" },
+  { title: "Amplop Digital", icon: "wallet", desc: "Nomor rekening & e-wallet dengan tombol salin, tanpa perlu bertanya lagi.", label: "Sesuai paket" },
+  { title: "Foto & Galeri", icon: "image", desc: "Foto sampul, mempelai, dan album kenangan kalian.", label: "Semua paket" },
+  { title: "Kisah Cinta", icon: "heart", desc: "Ceritakan perjalanan kalian dalam beberapa bab.", label: "Semua paket" },
+  { title: "Musik Latar", icon: "music", desc: "Tambahkan lagu favorit sebagai pengiring undangan.", label: "Sesuai paket" },
+  { title: "PIN Privat", icon: "lock", desc: "Tautan umum dikunci PIN; tautan per-tamu tetap langsung terbuka.", label: "Semua paket" },
+  { title: "Layar Ucapan Hari H", icon: "monitor", desc: "Ucapan tamu tampil bergantian di TV atau proyektor gedung.", label: "Semua paket" },
+  { title: "Ucapan Terima Kasih", icon: "mail", desc: "Setelah acara, halaman berubah menyapa tamu dengan terima kasih.", label: "Semua paket" },
+  { title: "Lacak Siapa Sudah Membuka", icon: "eye", desc: "Lihat tamu bernama yang sudah membuka undanganmu dari dashboard.", label: "Semua paket" },
 ];
 
 const TESTIMONIALS = [
@@ -138,28 +138,8 @@ export default async function HomePage() {
         <CatalogClient templates={templates} categories={db.categories} minPrice={minPrice} />
       </section>
 
-      {/* 3) KEUNGGULAN — SEMUA SUDAH TERMASUK */}
-      <section className="border-t border-stone-200 bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
-          <h2 className="text-center font-display text-3xl">Semua Sudah Termasuk</h2>
-          <p className="mx-auto mb-10 mt-1 max-w-xl text-center text-stone-500">
-            Satu tautan untuk semua tamu. Ini yang kamu dapat, dan di paket mana tersedia.
-          </p>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {INCLUDED_FEATURES.map((f) => (
-              <div key={f.title} className="rounded-2xl border border-stone-200 bg-cream p-5">
-                <div className="flex items-start justify-between gap-2">
-                  <h3 className="font-display text-lg leading-snug">{f.title}</h3>
-                  <span className="whitespace-nowrap rounded-full bg-gold/10 px-2.5 py-1 text-[11px] font-semibold text-gold">
-                    {f.label}
-                  </span>
-                </div>
-                <p className="mt-1.5 text-sm text-stone-500">{f.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* 3) KEUNGGULAN — SEMUA SUDAH TERMASUK (Orbiting Cards ala Velox) */}
+      <OrbitFeatures features={INCLUDED_FEATURES} />
 
       {/* 4) CARA PESAN */}
       <section className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
@@ -181,10 +161,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 5) MASALAH — kartu berputar mengikuti scroll, ala Velox */}
-      <StruggleRotate />
-
-      {/* 6) TESTIMONI */}
+      {/* 5) TESTIMONI */}
       <section className="border-t border-stone-200 bg-cream">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
           <h2 className="text-center font-display text-3xl">Kata Mereka</h2>
@@ -206,7 +183,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 7) PAKET & PERBANDINGAN */}
+      {/* 6) PAKET & PERBANDINGAN */}
       <section id="paket" className="border-t border-stone-200 bg-white">
         <div className="mx-auto max-w-6xl scroll-mt-20 px-4 py-10 sm:py-14">
           <h2 className="text-center font-display text-3xl">Paket & Harga</h2>
@@ -256,7 +233,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 8) FAQ */}
+      {/* 7) FAQ */}
       <section className="mx-auto max-w-3xl px-4 py-10 sm:py-14">
         <h2 className="text-center font-display text-3xl">Sering Ditanyakan</h2>
         <div className="mt-8 space-y-3">
@@ -272,7 +249,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 9) CTA WHATSAPP ADMIN */}
+      {/* 8) CTA WHATSAPP ADMIN */}
       <section className="border-t border-stone-200 bg-cream">
         <div className="mx-auto max-w-3xl px-4 py-10 text-center sm:py-14">
           <h2 className="font-display text-3xl">Masih Ragu?</h2>
