@@ -264,3 +264,7 @@ di undangan, pustaka musik, multi-bahasa (EN/MS), Video Story, tema 3D
 interaktif (Fase C ala Whizz), upload file langsung (saat ini URL media),
 grafik pendapatan visual, dan migrasi data layer demo ke query Supabase
 sungguhan. (Statistik pembuka undangan sudah tersedia sejak Fase B.)
+
+<!-- Pemicu deployment baru 2026-12-01: aktivasi mode Supabase (env Production
+     NEXT_PUBLIC_SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY sudah terpasang,
+     skema app_state sudah dijalankan). -->
