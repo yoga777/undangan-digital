@@ -9,8 +9,9 @@ export async function GET(req: Request) {
   if (sp.get("cleanup") === "supa-test") {
     const db = await readDB();
     const before = { rsvps: db.rsvps.length, guestbooks: db.guestbooks.length };
-    db.rsvps = db.rsvps.filter((r) => !r.guestName.startsWith("Supa"));
-    db.guestbooks = db.guestbooks.filter((g) => !g.guestName.startsWith("Supa"));
+    const isTest = (n: string) => n.startsWith("Supa") || n.startsWith("VerifAkhir");
+    db.rsvps = db.rsvps.filter((r) => !isTest(r.guestName));
+    db.guestbooks = db.guestbooks.filter((g) => !isTest(g.guestName));
     await writeDB(db);
     return NextResponse.json({
       removed: {
