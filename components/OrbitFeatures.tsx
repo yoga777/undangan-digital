@@ -162,19 +162,27 @@ export default function OrbitFeatures({ features }: { features: OrbitFeature[] }
       const r = wrap.getBoundingClientRect();
       const vh = window.innerHeight;
       const total = r.height - vh;
-      target = total > 0 ? Math.max(0, Math.min(1, -r.top / total)) : 0;
+      target = total > 0 ? Math.max(-0.05, Math.min(1.3, -r.top / total)) : 0;
       return r;
     };
 
     const draw = (p: number) => {
       const vw = window.innerWidth;
       const vh = sticky ? sticky.clientHeight : window.innerHeight;
-      const active = p * 5.2;
+      const active = p * 5.2; // tidak di-clamp: rotasi jalan terus saat keluar
       const g = Math.max(0, Math.min(1, p / 0.18));
       const grow = g * g * (3 - 2 * g);
       const rf = grow;
-      const rx = Math.min(vw * 0.234, 460);
-      const ry = vh * 0.243;
+      // Fase keluar (terukur di sumber): setelah pin lepas, selama ±0,40 vh
+      // scroll berikutnya sebaran horizontal membesar ±50%, vertikal ±32%,
+      // dan semua kartu memudar sampai hilang — judul tidak ikut memudar,
+      // ia bergeser kaku mengikuti scroll seperti sticky yang lepas.
+      const total = wrap.getBoundingClientRect().height - window.innerHeight;
+      const exitVh = total > 0 ? Math.max(0, (p - 1) * total) / window.innerHeight : 0;
+      const exitFrac = Math.max(0, Math.min(1, exitVh / 0.4));
+      const exitFade = 1 - exitFrac;
+      const rx = Math.min(vw * 0.234, 460) * (1 + 0.5 * exitFrac);
+      const ry = vh * 0.243 * (1 + 0.32 * exitFrac);
       const fadeIn = Math.min(1, rf * 1.5);
       cardRefs.current.forEach((el, i) => {
         if (!el) return;
@@ -185,8 +193,8 @@ export default function OrbitFeatures({ features }: { features: OrbitFeature[] }
         const x = rx * Math.sin(a) * rf + stackX;
         const y = ry * Math.cos(a) * rf + stackY;
         const scale = (0.52 + 0.48 * depth) * (0.45 + 0.55 * rf);
-        const blur = Math.pow(1 - depth, 0.7) * 10 * rf;
-        const opacity = (0.12 + 0.88 * Math.pow(depth, 1.5)) * fadeIn;
+        const blur = Math.pow(1 - depth, 0.7) * 10 * rf + exitFrac * 7;
+        const opacity = (0.12 + 0.88 * Math.pow(depth, 1.5)) * fadeIn * exitFade;
         el.style.transform =
           `translate3d(-50%, -50%, 0) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
         el.style.filter = blur > 0.15 ? `blur(${blur.toFixed(1)}px)` : "none";
