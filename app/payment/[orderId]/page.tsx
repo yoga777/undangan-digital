@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import PayDemoButton from "@/components/PayDemoButton";
+import SnapPayButton from "@/components/SnapPayButton";
 import { getCurrentUser } from "@/lib/auth";
-import { isMidtransConfigured, isMidtransProduction, midtransSnapBase } from "@/lib/midtrans";
+import { isMidtransConfigured, isMidtransProduction, midtransClientKey, midtransSnapBase, midtransSnapJsUrl } from "@/lib/midtrans";
 import { formatDateID, formatRupiah, readDB } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +24,12 @@ export default async function PaymentPage({
   const tpl = item?.templateId ? db.templates.find((t) => t.id === item.templateId) : null;
   const payment = db.payments.find((p) => p.orderId === order.id);
   const midtrans = isMidtransConfigured();
+  // Token Snap untuk popup: order baru menyimpannya di snapToken; order lama
+  // (sebelum popup) menyimpannya di externalReference — keduanya token yang sama.
+  const snapToken = payment?.snapToken ?? payment?.externalReference ?? null;
+  const snapRedirectUrl =
+    payment?.snapRedirectUrl ??
+    (snapToken ? `${midtransSnapBase()}/snap/v2/vtweb/${snapToken}` : null);
 
   return (
     <div className="mx-auto max-w-xl px-4 py-12">
@@ -42,18 +49,19 @@ export default async function PaymentPage({
             Pembayaran sudah terkonfirmasi dan undangan Anda sudah aktif.{" "}
             <Link href="/dashboard" className="font-semibold underline">Ke Dashboard</Link>
           </div>
-        ) : midtrans && payment?.externalReference ? (
-          <div className="mt-6 text-center">
-            <p className="mb-4 text-sm text-stone-500">
-              Transaksi Midtrans{isMidtransProduction() ? "" : " (sandbox)"} sudah dibuat. Selesaikan pembayaran melalui halaman
-              aman Midtrans — aktivasi terjadi otomatis via webhook terverifikasi.
+        ) : midtrans && snapToken ? (
+          <div className="mt-6">
+            <p className="mb-4 text-center text-sm text-stone-500">
+              Transaksi Midtrans{isMidtransProduction() ? "" : " (sandbox)"} sudah dibuat. Klik tombol
+              di bawah — pembayaran selesai di <strong>popup</strong> aman Midtrans tanpa meninggalkan
+              halaman ini, dan aktivasi terjadi otomatis via webhook terverifikasi.
             </p>
-            <a
-              href={`${midtransSnapBase()}/snap/v2/vtweb/${payment.externalReference}`}
-              className="inline-block w-full rounded-full bg-gold py-3.5 text-sm font-semibold text-white hover:opacity-90"
-            >
-              Bayar via Midtrans
-            </a>
+            <SnapPayButton
+              snapToken={snapToken}
+              snapJsUrl={midtransSnapJsUrl()}
+              clientKey={midtransClientKey()}
+              redirectUrl={snapRedirectUrl}
+            />
           </div>
         ) : (
           <div className="mt-6">

@@ -37,6 +37,23 @@ export function midtransSnapBase(): string {
     : "https://app.sandbox.midtrans.com";
 }
 
+// URL snap.js untuk pembayaran via POPUP (bukan redirect vtweb). Host-nya
+// mengikuti environment yang sama dengan endpoint API (deteksi prefix key).
+export function midtransSnapJsUrl(): string {
+  return `${midtransSnapBase()}/snap/snap.js`;
+}
+
+// Client Key dibaca di server lalu diteruskan ke komponen klien sebagai
+// atribut data-client-key pada script snap.js. MIDTRANS_CLIENT_KEY didahulukan;
+// NEXT_PUBLIC_MIDTRANS_CLIENT_KEY menjadi cadangan (nilai yang sama).
+export function midtransClientKey(): string {
+  return (
+    process.env.MIDTRANS_CLIENT_KEY ??
+    process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY ??
+    ""
+  );
+}
+
 export async function createSnapTransaction(params: {
   orderId: string; // order_number kita
   grossAmount: number;

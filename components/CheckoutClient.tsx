@@ -54,10 +54,8 @@ export default function CheckoutClient({
       setError(data.error ?? "Gagal membuat pesanan.");
       return;
     }
-    if (data.snapRedirectUrl) {
-      window.location.href = data.snapRedirectUrl;
-      return;
-    }
+    // Selalu ke halaman pembayaran: di sana pembayaran Midtrans dibuka
+    // sebagai POPUP Snap.js (bukan redirect halaman penuh ke vtweb).
     router.push(`/payment/${data.orderId}`);
   }
 

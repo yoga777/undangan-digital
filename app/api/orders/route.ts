@@ -98,6 +98,8 @@ export async function POST(req: Request) {
     paymentMethod: "",
     paymentGateway: isMidtransConfigured() ? "midtrans" : "demo",
     externalReference: null,
+    snapToken: null,
+    snapRedirectUrl: null,
     amount: pkg.price,
     status: "pending",
     paidAt: null,
@@ -118,6 +120,11 @@ export async function POST(req: Request) {
         origin: requestOrigin(req),
       });
       payment.externalReference = snap.token;
+      // Token + URL disimpan di record agar halaman pembayaran bisa membuka
+      // popup Snap.js (snapToken) dan punya tautan cadangan (snapRedirectUrl)
+      // bila snap.js gagal dimuat di browser pengguna.
+      payment.snapToken = snap.token;
+      payment.snapRedirectUrl = snap.redirectUrl;
       payment.paymentResponse = { snap_token: snap.token };
       snapRedirectUrl = snap.redirectUrl;
     } catch (e) {

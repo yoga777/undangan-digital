@@ -114,6 +114,8 @@ export interface Payment {
   paymentMethod: string;
   paymentGateway: string; // "midtrans" | "demo"
   externalReference: string | null; // Midtrans transaction_id / snap token
+  snapToken: string | null; // token Snap.js untuk pembayaran via popup; null di mode demo
+  snapRedirectUrl: string | null; // URL vtweb cadangan bila snap.js gagal dimuat
   amount: number;
   status: "pending" | "paid" | "failed" | "expired";
   paidAt: string | null;
