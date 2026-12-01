@@ -1,6 +1,6 @@
 import Link from "next/link";
 import CatalogClient from "@/components/CatalogClient";
-import ScrollRotate from "@/components/ScrollRotate";
+import StruggleRotate from "@/components/StruggleRotate";
 import { formatRupiah, readDB } from "@/lib/store";
 import { isMidtransConfigured } from "@/lib/midtrans";
 
@@ -98,7 +98,6 @@ export default async function HomePage() {
 
   return (
     <div className="overflow-x-clip">
-      <ScrollRotate />
       {/* 1) HERO */}
       <section className="bg-cream">
         <div className="mx-auto max-w-6xl px-4 py-10 text-center sm:py-20">
@@ -140,7 +139,7 @@ export default async function HomePage() {
       </section>
 
       {/* 3) KEUNGGULAN — SEMUA SUDAH TERMASUK */}
-      <section data-rotate className="border-t border-stone-200 bg-white">
+      <section className="border-t border-stone-200 bg-white">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
           <h2 className="text-center font-display text-3xl">Semua Sudah Termasuk</h2>
           <p className="mx-auto mb-10 mt-1 max-w-xl text-center text-stone-500">
@@ -163,7 +162,7 @@ export default async function HomePage() {
       </section>
 
       {/* 4) CARA PESAN */}
-      <section data-rotate className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
+      <section className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
         <h2 className="text-center font-display text-3xl">Cara Pesan</h2>
         <p className="mt-1 text-center text-stone-500">Empat langkah saja — lihat dulu hasilnya, bayar setelah cocok.</p>
         <div className="mt-10 grid gap-6 text-center sm:grid-cols-2 lg:grid-cols-4">
@@ -182,8 +181,11 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 5) TESTIMONI */}
-      <section data-rotate className="border-t border-stone-200 bg-cream">
+      {/* 5) MASALAH — kartu berputar mengikuti scroll, ala Velox */}
+      <StruggleRotate />
+
+      {/* 6) TESTIMONI */}
+      <section className="border-t border-stone-200 bg-cream">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
           <h2 className="text-center font-display text-3xl">Kata Mereka</h2>
           <div className="mt-10 grid gap-6 md:grid-cols-3">
@@ -204,8 +206,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 6) PAKET & PERBANDINGAN */}
-      <section data-rotate id="paket" className="border-t border-stone-200 bg-white">
+      {/* 7) PAKET & PERBANDINGAN */}
+      <section id="paket" className="border-t border-stone-200 bg-white">
         <div className="mx-auto max-w-6xl scroll-mt-20 px-4 py-10 sm:py-14">
           <h2 className="text-center font-display text-3xl">Paket & Harga</h2>
           <p className="mb-10 mt-1 text-center text-stone-500">
@@ -254,8 +256,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 7) FAQ */}
-      <section data-rotate className="mx-auto max-w-3xl px-4 py-10 sm:py-14">
+      {/* 8) FAQ */}
+      <section className="mx-auto max-w-3xl px-4 py-10 sm:py-14">
         <h2 className="text-center font-display text-3xl">Sering Ditanyakan</h2>
         <div className="mt-8 space-y-3">
           {FAQS.map((f) => (
@@ -270,8 +272,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 8) CTA WHATSAPP ADMIN */}
-      <section data-rotate className="border-t border-stone-200 bg-cream">
+      {/* 9) CTA WHATSAPP ADMIN */}
+      <section className="border-t border-stone-200 bg-cream">
         <div className="mx-auto max-w-3xl px-4 py-10 text-center sm:py-14">
           <h2 className="font-display text-3xl">Masih Ragu?</h2>
           <p className="mx-auto mt-2 max-w-md text-stone-600">
