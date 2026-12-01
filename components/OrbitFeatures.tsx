@@ -137,13 +137,21 @@ export default function OrbitFeatures({ features }: { features: OrbitFeature[] }
       const mobile = vw < 640;
       const rx = mobile ? vw * 0.78 : Math.min(vw * 0.34, 470);
       const ry = mobile ? vh * 0.155 : vh * 0.21;
+      // Fase berkumpul–menyebar seperti sumbernya: kartu mulai menumpuk di
+      // tengah, menyebar ke orbit penuh saat scroll berjalan, lalu berkumpul
+      // lagi menjelang section dilepas.
+      const edge = Math.min(p / 0.18, (1 - p) / 0.18, 1);
+      const eased = edge * edge * (3 - 2 * edge);
+      const rf = 0.05 + 0.95 * Math.max(0, eased); // faktor radius orbit
       cardRefs.current.forEach((el, i) => {
         if (!el) return;
         const a = ((i - active) / n) * Math.PI * 2; // 0 = depan (bawah)
         const depth = (Math.cos(a) + 1) / 2; // 1 depan, 0 belakang
-        const x = rx * Math.sin(a);
-        const y = ry * Math.cos(a);
-        const scale = 0.52 + 0.48 * depth;
+        const stackX = (i - (n - 1) / 2) * 7 * (1 - rf);
+        const stackY = i * 2.5 * (1 - rf);
+        const x = rx * Math.sin(a) * rf + stackX;
+        const y = ry * Math.cos(a) * rf + stackY;
+        const scale = (0.52 + 0.48 * depth) * (0.45 + 0.55 * rf);
         const blur = (1 - depth) * 7;
         const opacity = 0.12 + 0.88 * Math.pow(depth, 1.5);
         el.style.transform =

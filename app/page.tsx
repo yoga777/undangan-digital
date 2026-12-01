@@ -28,6 +28,17 @@ const INCLUDED_FEATURES: { title: string; desc: string; label: string; icon: str
   { title: "Lacak Siapa Sudah Membuka", icon: "eye", desc: "Lihat tamu bernama yang sudah membuka undanganmu dari dashboard.", label: "Semua paket" },
 ];
 
+// Enam fitur utama yang tampil mengorbit di section Keunggulan;
+// daftar lengkapnya tetap ada di tabel perbandingan paket.
+const ORBIT_HIGHLIGHTS = [
+  "Nama Tamu di Setiap Undangan",
+  "RSVP & Rekap Kehadiran",
+  "Ucapan & Doa dari Tamu",
+  "Amplop Digital",
+  "Foto & Galeri",
+  "Musik Latar",
+];
+
 const TESTIMONIALS = [
   {
     names: "Andi & Sinta",
@@ -139,7 +150,7 @@ export default async function HomePage() {
       </section>
 
       {/* 3) KEUNGGULAN — SEMUA SUDAH TERMASUK (Orbiting Cards ala Velox) */}
-      <OrbitFeatures features={INCLUDED_FEATURES} />
+      <OrbitFeatures features={INCLUDED_FEATURES.filter((f) => ORBIT_HIGHLIGHTS.includes(f.title))} />
 
       {/* 4) CARA PESAN */}
       <section className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
