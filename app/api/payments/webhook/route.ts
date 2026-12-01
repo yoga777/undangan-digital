@@ -18,7 +18,17 @@ export async function POST(req: Request) {
 
   const db = await readDB();
   const order = db.orders.find((o) => o.orderNumber === payload.order_id);
-  if (!order) return NextResponse.json({ error: "Order tidak ditemukan" }, { status: 404 });
+  if (!order) {
+    // Signature VALID tapi order tidak dikenal: ini pola "Test notification
+    // URL" dari dashboard Midtrans (order_id uji) atau notifikasi untuk
+    // sistem lain pada akun merchant yang sama. Midtrans menganggap non-200
+    // sebagai kegagalan dan akan terus mengulang pengiriman, jadi balas 200
+    // dan abaikan — aktivasi tetap mustahil tanpa order yang dikenal.
+    logActivity(db, null, "webhook_ignored", "payments", null,
+      `Notifikasi Midtrans untuk order tak dikenal diabaikan: ${payload.order_id}`);
+    await writeDB(db);
+    return NextResponse.json({ ok: true, ignored: true });
+  }
 
   const payment = db.payments.find((p) => p.orderId === order.id);
   if (payment) {
