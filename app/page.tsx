@@ -159,8 +159,7 @@ export default async function HomePage() {
       {/* 1) HERO */}
       <section className="bg-cream">
         <div className="mx-auto max-w-6xl px-4 py-10 text-center sm:py-20">
-          <p className="text-xs uppercase tracking-[0.3em] text-gold">Undangan Pernikahan Digital</p>
-          <h1 className="mx-auto mt-4 max-w-2xl font-display text-4xl leading-[1.875] sm:text-5xl sm:leading-[1.875]">
+          <h1 className="mx-auto max-w-2xl font-display text-4xl leading-[1.40625] sm:text-5xl sm:leading-[1.40625]">
             Wujudkan Undangan Pernikahan Impianmu dengan Lebih Praktis
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-stone-600">
@@ -170,7 +169,7 @@ export default async function HomePage() {
             <a href="#katalog" className="rounded-full bg-gold px-6 py-3 text-center text-sm font-semibold text-white hover:opacity-90">
               Coba Gratis Sekarang
             </a>
-            <Link href="/invitation/andi-sinta" className="rounded-full border border-ink px-6 py-3 text-center text-sm font-medium hover:bg-white dark:hover:bg-slate-800">
+            <Link href="/invitation/andi-sinta" className="rounded-full border border-ink px-6 py-3 text-center text-sm font-medium hover:border-gold hover:bg-white active:border-gold dark:hover:bg-slate-800">
               Lihat Contoh Undangan
             </Link>
           </div>
@@ -187,7 +186,7 @@ export default async function HomePage() {
       <section id="katalog" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-10 sm:py-14">
         <h2 className="font-display text-3xl">Katalog Undangan</h2>
         <p className="mb-8 mt-1 text-stone-500">
-          Pilih tema dan buat undangan pernikahan impianmu — ketuk Preview untuk melihat contoh tema, atau langsung Coba Gratis tanpa perlu masuk dulu.
+          Pilih tema dan buat undangan pernikahan impianmu sekarang, coba gratis tanpa perlu login akun
         </p>
         <CatalogClient templates={templates} categories={db.categories} minPrice={minPrice} />
       </section>
