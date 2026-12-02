@@ -51,7 +51,7 @@ export default async function Navbar() {
             <>
               <Link
                 href="/login"
-                className="rounded-full border border-ink px-1.5 py-1.5 text-xs font-medium text-ink hover:bg-white dark:border-slate-300 dark:text-slate-100 dark:hover:bg-slate-800 min-[480px]:text-[13px] sm:px-3 sm:text-sm"
+                className="rounded-full border border-ink px-1.5 py-1.5 text-xs font-medium text-ink hover:border-gold hover:text-gold hover:bg-white active:border-gold active:text-gold dark:border-slate-300 dark:text-slate-100 dark:hover:border-gold dark:hover:text-gold dark:hover:bg-slate-800 dark:active:border-gold dark:active:text-gold min-[480px]:text-[13px] sm:px-3 sm:text-sm"
               >
                 Masuk
               </Link>

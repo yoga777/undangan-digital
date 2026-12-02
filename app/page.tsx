@@ -169,7 +169,7 @@ export default async function HomePage() {
             <a href="#katalog" className="rounded-full bg-gold px-6 py-3 text-center text-sm font-semibold text-white hover:opacity-90">
               Coba Gratis Sekarang
             </a>
-            <Link href="/invitation/andi-sinta" className="rounded-full border border-ink px-6 py-3 text-center text-sm font-medium hover:border-gold hover:bg-white active:border-gold dark:hover:bg-slate-800">
+            <Link href="/invitation/andi-sinta" className="rounded-full border border-ink px-6 py-3 text-center text-sm font-medium hover:border-gold hover:text-gold hover:bg-white active:border-gold active:text-gold dark:hover:bg-slate-800">
               Lihat Contoh Undangan
             </Link>
           </div>
