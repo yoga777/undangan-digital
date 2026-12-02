@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import ConfirmModal, { btnDanger, btnGhost, btnPrimary } from "./ConfirmModal";
+import ConfirmModal, { FormModal, btnDanger, btnGhost, btnPrimary } from "./ConfirmModal";
 import { adminApi, errMsg } from "./api";
 import { formatDateID, formatRupiah, orderStatusLabel } from "@/lib/format";
 
@@ -18,6 +18,7 @@ export interface AdminOrderRow {
   paymentGateway: string;
   paymentStatus: string;
   externalReference: string | null;
+  proofImage: string | null; // bukti transfer (data URL) untuk pembayaran QRIS manual
 }
 
 type Action = "markPaid" | "cancel" | "refund";
@@ -44,6 +45,7 @@ export default function OrdersManager({ orders }: { orders: AdminOrderRow[] }) {
   const router = useRouter();
   const [statusFilter, setStatusFilter] = useState("semua");
   const [confirm, setConfirm] = useState<{ action: Action; row: AdminOrderRow } | null>(null);
+  const [proofRow, setProofRow] = useState<AdminOrderRow | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -105,13 +107,20 @@ export default function OrdersManager({ orders }: { orders: AdminOrderRow[] }) {
                   {o.paymentGateway} · {o.paymentStatus}
                   {o.externalReference && <><br /><span className="text-stone-400">ref: {o.externalReference}</span></>}
                   {o.paidAt && <><br /><span className="text-stone-400">lunas {formatDateID(o.paidAt)}</span></>}
+                  {o.proofImage && (
+                    <button type="button" onClick={() => setProofRow(o)} className="mt-2 block" title="Lihat bukti transfer">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={o.proofImage} alt={`Bukti transfer ${o.orderNumber}`} className="h-14 w-14 rounded-lg border border-stone-200 object-cover hover:ring-2 hover:ring-gold" />
+                      <span className="mt-0.5 block text-left font-medium text-blue-700 underline">Bukti</span>
+                    </button>
+                  )}
                 </td>
                 <td className="px-4 py-3">
                   <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${o.status === "paid" ? "bg-emerald-50 text-emerald-700" : o.status === "pending" ? "bg-amber-50 text-amber-700" : o.status === "awaiting_confirmation" ? "bg-blue-100 font-semibold text-blue-800 ring-1 ring-blue-300" : "bg-stone-100 text-stone-500"}`}>
                     {orderStatusLabel(o.status)}
                   </span>
                   {o.status === "awaiting_confirmation" && (
-                    <span className="mt-1 block text-xs font-medium text-blue-700">Perlu verifikasi mutasi → Tandai Lunas</span>
+                    <span className="mt-1 block text-xs font-medium text-blue-700">Periksa bukti transfer → Tandai Lunas</span>
                   )}
                 </td>
                 <td className="px-4 py-3">{formatDateID(o.createdAt)}</td>
@@ -149,6 +158,20 @@ export default function OrdersManager({ orders }: { orders: AdminOrderRow[] }) {
         onCancel={() => setConfirm(null)}
         onConfirm={runConfirm}
       />
+
+      <FormModal open={!!proofRow} title={`Bukti Transfer — ${proofRow?.orderNumber ?? ""}`} onClose={() => setProofRow(null)}>
+        {proofRow?.proofImage && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={proofRow.proofImage}
+            alt={`Bukti transfer ${proofRow.orderNumber}`}
+            className="mx-auto max-h-[70vh] w-auto max-w-full rounded-xl border border-stone-200 object-contain"
+          />
+        )}
+        <p className="mt-3 text-center text-sm text-stone-500">
+          Cocokkan nominal {proofRow ? formatRupiah(proofRow.total) : ""} dan nama pengirim dengan mutasi rekening sebelum menandai lunas.
+        </p>
+      </FormModal>
     </div>
   );
 }

@@ -5,7 +5,7 @@ import QrisConfirmButton from "@/components/QrisConfirmButton";
 import SnapPayButton from "@/components/SnapPayButton";
 import { getCurrentUser } from "@/lib/auth";
 import { orderStatusLabel } from "@/lib/format";
-import { isMidtransConfigured, isMidtransProduction, midtransClientKey, midtransSnapBase, midtransSnapJsUrl } from "@/lib/midtrans";
+import { isMidtransProduction, midtransClientKey, midtransSnapBase, midtransSnapJsUrl } from "@/lib/midtrans";
 import { paymentMode, qrisQrImageSrc } from "@/lib/paymentMode";
 import { formatDateID, formatRupiah, readDB } from "@/lib/store";
 
@@ -27,10 +27,14 @@ export default async function PaymentPage({
   const tpl = item?.templateId ? db.templates.find((t) => t.id === item.templateId) : null;
   const payment = db.payments.find((p) => p.orderId === order.id);
   const mode = paymentMode();
-  const midtrans = mode === "midtrans" && isMidtransConfigured();
-  // Mode QRIS manual hanya berlaku untuk order yang memang dibuat sebagai
-  // qris-manual; order lama (midtrans/demo) tetap pada jalurnya.
-  const qris = payment?.paymentGateway === "qris-manual";
+  // Jalur pembayaran ditentukan oleh MODE AKTIF saat ini, bukan hanya
+  // gateway yang tercatat saat order dibuat: di mode "qris" SEMUA order
+  // tertunda bisa dibayar dengan memindai kode QR statis — termasuk order
+  // yang dibuat sebelum mode diganti (kasus owner: order lama gateway
+  // midtrans tanpa token Snap sempat jatuh ke tombol demo yang menolak).
+  // Sebaliknya order yang memang dibuat sebagai qris-manual tetap
+  // menampilkan QRIS walau mode sudah dikembalikan ke midtrans/demo.
+  const qris = payment?.paymentGateway === "qris-manual" || mode === "qris";
   const qrSrc = qris ? qrisQrImageSrc() : null;
   // Token Snap untuk popup: order baru menyimpannya di snapToken; order lama
   // (sebelum popup) menyimpannya di externalReference — keduanya token yang sama.
@@ -64,6 +68,17 @@ export default async function PaymentPage({
             Admin sedang memeriksa mutasi pembayaran QRIS Anda. Undangan akan aktif
             begitu pembayaran terverifikasi — Anda tidak perlu membayar lagi.{" "}
             <Link href="/dashboard" className="font-semibold underline">Ke Dashboard</Link>
+            {payment?.proofImage && (
+              <span className="mt-4 block">
+                <span className="block text-xs font-semibold uppercase tracking-wide text-blue-600">Bukti pembayaran terkirim</span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={payment.proofImage}
+                  alt="Bukti transfer yang Anda kirim"
+                  className="mx-auto mt-2 max-h-56 rounded-xl border border-blue-200 bg-white object-contain"
+                />
+              </span>
+            )}
           </div>
         ) : qris ? (
           <div className="mt-6">
@@ -99,7 +114,7 @@ export default async function PaymentPage({
               undangan Anda secara manual.
             </p>
           </div>
-        ) : midtrans && snapToken ? (
+        ) : mode === "midtrans" && snapToken ? (
           <div className="mt-6">
             <p className="mb-4 text-center text-sm text-stone-500">
               Transaksi Midtrans{isMidtransProduction() ? "" : " (sandbox)"} sudah dibuat. Klik tombol
@@ -112,6 +127,13 @@ export default async function PaymentPage({
               clientKey={midtransClientKey()}
               redirectUrl={snapRedirectUrl}
             />
+          </div>
+        ) : mode === "midtrans" ? (
+          <div className="mt-6 rounded-xl border border-red-300 bg-red-50 px-4 py-4 text-center text-sm leading-relaxed text-red-800">
+            <strong>Transaksi Midtrans untuk pesanan ini belum terbentuk.</strong>
+            <br />
+            Silakan buat pesanan baru dari halaman checkout, atau hubungi admin.{" "}
+            <Link href="/dashboard" className="font-semibold underline">Ke Dashboard</Link>
           </div>
         ) : (
           <div className="mt-6">

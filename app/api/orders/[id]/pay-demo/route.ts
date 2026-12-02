@@ -1,20 +1,21 @@
 import { NextResponse } from "next/server";
 import { activateOrder } from "@/lib/activate";
 import { getCurrentUser } from "@/lib/auth";
-import { isMidtransConfigured } from "@/lib/midtrans";
+import { paymentMode } from "@/lib/paymentMode";
 import { readDB } from "@/lib/store";
 
 // POST /api/orders/[id]/pay-demo
-// SIMULASI pembayaran untuk mode demo (tanpa kunci Midtrans). Berlabel jelas
-// di UI sebagai "DEMO / SANDBOX-SIMULASI". Memanggil activateOrder() yang
-// SAMA dengan jalur webhook Midtrans terverifikasi.
+// SIMULASI pembayaran, hanya aktif di mode demo (paymentMode() === "demo").
+// Berlabel jelas di UI sebagai "DEMO / SANDBOX-SIMULASI". Memanggil
+// activateOrder() yang SAMA dengan jalur webhook Midtrans terverifikasi.
 export async function POST(
   _req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  if (isMidtransConfigured()) {
+  const mode = paymentMode();
+  if (mode !== "demo") {
     return NextResponse.json(
-      { error: "Mode demo nonaktif: Midtrans sudah terkonfigurasi, gunakan Snap." },
+      { error: `Mode demo nonaktif: pembayaran saat ini memakai mode ${mode}.` },
       { status: 400 }
     );
   }

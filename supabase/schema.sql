@@ -94,6 +94,8 @@ create table if not exists public.payments (
     check (status in ('pending','paid','failed','expired')),
   paid_at timestamptz,
   payment_response jsonb,
+  proof_image text, -- bukti transfer (data URL) untuk pembayaran QRIS manual
+  proof_uploaded_at timestamptz,
   created_at timestamptz not null default now()
 );
 
@@ -130,6 +132,8 @@ alter table public.orders
 alter table public.orders
   add constraint orders_status_check
   check (status in ('pending','awaiting_confirmation','paid','failed','expired','refunded','cancelled'));
+alter table public.payments add column if not exists proof_image text;
+alter table public.payments add column if not exists proof_uploaded_at timestamptz;
 alter table public.invitations add column if not exists pin text;
 alter table public.invitations add column if not exists thank_you_enabled boolean not null default false;
 alter table public.invitations add column if not exists thank_you_message text not null default '';

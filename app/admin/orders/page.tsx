@@ -27,6 +27,7 @@ export default async function AdminOrdersPage() {
       paymentGateway: payment?.paymentGateway ?? "-",
       paymentStatus: payment?.status ?? "-",
       externalReference: payment?.externalReference ?? null,
+      proofImage: payment?.proofImage ?? null,
     };
   });
   return (
