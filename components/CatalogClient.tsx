@@ -3,17 +3,14 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { InvitationTemplate, TemplateCategory } from "@/lib/types";
-import { formatRupiah } from "@/lib/format";
 import DraftButton from "./DraftButton";
 
 export default function CatalogClient({
   templates,
   categories,
-  minPrice,
 }: {
   templates: InvitationTemplate[];
   categories: TemplateCategory[];
-  minPrice: number;
 }) {
   const [query, setQuery] = useState("");
   const [cat, setCat] = useState("semua");
@@ -68,25 +65,14 @@ export default function CatalogClient({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={t.thumbnail} alt={t.name} className="h-48 w-full object-cover" loading="lazy" />
             <div className="p-5">
-              <div className="flex items-center gap-2">
-                <span className="h-3 w-3 rounded-full border border-stone-200" style={{ backgroundColor: t.config.primaryColor }} />
-                <span className="text-xs uppercase tracking-wide text-stone-500">{t.config.accentLabel}</span>
-              </div>
-              <h3 className="mt-2 font-display text-xl">{t.name}</h3>
+              <h3 className="font-display text-xl">{t.name}</h3>
               <p className="mt-1 line-clamp-2 text-sm text-stone-500">{t.description}</p>
-              <p className="mt-3 text-sm font-semibold text-ink">
-                Mulai {formatRupiah(minPrice)}
-                <span className="font-normal text-stone-500"> / undangan</span>
-              </p>
               <div className="mt-4 flex gap-2">
+                <DraftButton templateId={t.id} wide />
                 <Link href={`/templates/${t.slug}`} className="flex-1 rounded-full border border-ink px-4 py-2 text-center text-sm font-medium hover:bg-stone-50 hover:border-gold hover:text-gold active:border-gold active:text-gold">
                   Preview
                 </Link>
-                <DraftButton templateId={t.id} wide />
               </div>
-              <Link href={`/checkout?template=${t.id}`} className="mt-2 block text-center text-xs font-medium text-stone-500 underline hover:text-ink">
-                atau langsung beli paket
-              </Link>
             </div>
           </article>
         ))}

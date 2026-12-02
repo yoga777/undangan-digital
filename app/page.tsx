@@ -135,7 +135,6 @@ export default async function HomePage() {
   const db = await readDB();
   const templates = db.templates.filter((t) => t.status === "published");
   const packages = db.packages.filter((p) => p.status === "active");
-  const minPrice = Math.min(...packages.map((p) => p.price));
 
   const hasFeature = (features: string[], keyword: string) =>
     features.some((f) => f.toLowerCase().includes(keyword.toLowerCase()));
@@ -188,7 +187,7 @@ export default async function HomePage() {
         <p className="mb-8 mt-1 text-stone-500">
           Pilih tema dan buat undangan pernikahan impianmu sekarang, coba gratis tanpa perlu login akun
         </p>
-        <CatalogClient templates={templates} categories={db.categories} minPrice={minPrice} />
+        <CatalogClient templates={templates} categories={db.categories} />
       </section>
 
       {/* 3) KEUNGGULAN — SEMUA SUDAH TERMASUK (grid kartu biasa) */}
