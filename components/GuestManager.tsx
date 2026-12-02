@@ -187,7 +187,7 @@ export default function GuestManager({
                 placeholder={"Budi Santoso\nSari Wulandari\nKeluarga Besar Hartono"}
               />
             </div>
-            <button type="submit" disabled={busy} className="rounded-full border border-ink py-2.5 text-sm font-medium hover:bg-stone-50 disabled:opacity-50">
+            <button type="submit" disabled={busy} className="rounded-full border border-ink py-2.5 text-sm font-medium hover:bg-stone-50 hover:border-gold hover:text-gold active:border-gold active:text-gold disabled:opacity-50">
               {busy ? "Menyimpan…" : "Tambahkan Semua"}
             </button>
           </div>
@@ -223,7 +223,7 @@ export default function GuestManager({
                   <button
                     type="button"
                     onClick={() => copyLink(g)}
-                    className="rounded-full border border-stone-300 px-3 py-1.5 text-xs font-medium hover:bg-stone-50"
+                    className="rounded-full border border-stone-300 px-3 py-1.5 text-xs font-medium hover:bg-stone-50 hover:border-gold hover:text-gold active:border-gold active:text-gold"
                   >
                     {copiedId === g.id ? "Tersalin ✓" : "Salin Tautan"}
                   </button>

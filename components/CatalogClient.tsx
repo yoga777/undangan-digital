@@ -79,7 +79,7 @@ export default function CatalogClient({
                 <span className="font-normal text-stone-500"> / undangan</span>
               </p>
               <div className="mt-4 flex gap-2">
-                <Link href={`/templates/${t.slug}`} className="flex-1 rounded-full border border-ink px-4 py-2 text-center text-sm font-medium hover:bg-stone-50">
+                <Link href={`/templates/${t.slug}`} className="flex-1 rounded-full border border-ink px-4 py-2 text-center text-sm font-medium hover:bg-stone-50 hover:border-gold hover:text-gold active:border-gold active:text-gold">
                   Preview
                 </Link>
                 <DraftButton templateId={t.id} wide />

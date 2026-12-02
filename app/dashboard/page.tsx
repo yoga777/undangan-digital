@@ -119,19 +119,19 @@ export default async function DashboardPage() {
                     Aktifkan
                   </Link>
                 )}
-                <Link href={`/dashboard/invitations/${inv.id}/preview`} className="rounded-full border border-stone-300 px-4 py-2 text-sm font-medium hover:bg-stone-50">
+                <Link href={`/dashboard/invitations/${inv.id}/preview`} className="rounded-full border border-stone-300 px-4 py-2 text-sm font-medium hover:bg-stone-50 hover:border-gold hover:text-gold active:border-gold active:text-gold">
                   Preview
                 </Link>
-                <Link href={`/dashboard/invitations/${inv.id}/tamu`} className="rounded-full border border-stone-300 px-4 py-2 text-sm font-medium hover:bg-stone-50">
+                <Link href={`/dashboard/invitations/${inv.id}/tamu`} className="rounded-full border border-stone-300 px-4 py-2 text-sm font-medium hover:bg-stone-50 hover:border-gold hover:text-gold active:border-gold active:text-gold">
                   Tamu & Check-in
                 </Link>
                 {inv.published && status === "active" && (
-                  <Link href={`/invitation/${inv.slug}`} className="rounded-full border border-stone-300 px-4 py-2 text-sm font-medium hover:bg-stone-50">
+                  <Link href={`/invitation/${inv.slug}`} className="rounded-full border border-stone-300 px-4 py-2 text-sm font-medium hover:bg-stone-50 hover:border-gold hover:text-gold active:border-gold active:text-gold">
                     Buka Halaman Publik
                   </Link>
                 )}
                 {inv.published && status === "active" && (
-                  <a href={`/invitation/${inv.slug}/layar`} target="_blank" rel="noreferrer" className="rounded-full border border-stone-300 px-4 py-2 text-sm font-medium hover:bg-stone-50">
+                  <a href={`/invitation/${inv.slug}/layar`} target="_blank" rel="noreferrer" className="rounded-full border border-stone-300 px-4 py-2 text-sm font-medium hover:bg-stone-50 hover:border-gold hover:text-gold active:border-gold active:text-gold">
                     Buka Layar Ucapan
                   </a>
                 )}

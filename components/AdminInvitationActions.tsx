@@ -48,7 +48,7 @@ export default function AdminInvitationActions({
     router.refresh();
   }
 
-  const btn = "rounded-full border border-stone-300 px-3 py-1.5 text-xs font-medium hover:bg-stone-50 disabled:opacity-40";
+  const btn = "rounded-full border border-stone-300 px-3 py-1.5 text-xs font-medium hover:bg-stone-50 hover:border-gold hover:text-gold active:border-gold active:text-gold disabled:opacity-40";
   return (
     <span className="flex flex-wrap gap-1.5">
       {status !== "suspended" ? (

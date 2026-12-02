@@ -17,7 +17,7 @@ export default function GoogleButton({ label = "Masuk dengan Google" }: { label?
   return (
     <a
       href="/api/auth/google"
-      className="flex w-full items-center justify-center gap-3 rounded-full border border-stone-300 bg-white py-3 text-sm font-medium text-stone-700 hover:bg-stone-50"
+      className="flex w-full items-center justify-center gap-3 rounded-full border border-stone-300 bg-white py-3 text-sm font-medium text-stone-700 hover:bg-stone-50 hover:border-gold hover:text-gold active:border-gold active:text-gold"
     >
       <GoogleMark />
       {label}

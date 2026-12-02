@@ -37,7 +37,7 @@ export default function ConfirmModal({
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="rounded-full border border-stone-300 px-4 py-2 text-sm font-medium text-stone-600 hover:bg-stone-50 disabled:opacity-50"
+            className="rounded-full border border-stone-300 px-4 py-2 text-sm font-medium text-stone-600 hover:bg-stone-50 hover:border-gold hover:text-gold active:border-gold active:text-gold disabled:opacity-50"
           >
             {cancelLabel}
           </button>
@@ -96,6 +96,6 @@ export const labelCls = "mb-1 block text-xs font-semibold uppercase tracking-wid
 export const btnPrimary =
   "rounded-full bg-gold px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50";
 export const btnGhost =
-  "rounded-full border border-stone-300 px-3 py-1.5 text-xs font-medium text-stone-600 hover:bg-stone-50 disabled:opacity-50";
+  "rounded-full border border-stone-300 px-3 py-1.5 text-xs font-medium text-stone-600 hover:bg-stone-50 hover:border-gold hover:text-gold active:border-gold active:text-gold disabled:opacity-50";
 export const btnDanger =
   "rounded-full border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-50";

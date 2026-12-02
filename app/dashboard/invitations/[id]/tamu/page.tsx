@@ -56,7 +56,7 @@ export default async function GuestPage({
           href={`/invitation/${inv.slug}/layar`}
           target="_blank"
           rel="noreferrer"
-          className="rounded-full border border-stone-300 px-4 py-2 text-sm font-medium hover:bg-stone-50"
+          className="rounded-full border border-stone-300 px-4 py-2 text-sm font-medium hover:bg-stone-50 hover:border-gold hover:text-gold active:border-gold active:text-gold"
         >
           Buka Layar Ucapan
         </a>

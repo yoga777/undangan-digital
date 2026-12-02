@@ -138,7 +138,7 @@ export default function StoryCardButton({
         type="button"
         onClick={generate}
         disabled={busy}
-        className="rounded-full border border-stone-300 px-4 py-2 text-sm font-medium hover:bg-stone-50 disabled:opacity-50"
+        className="rounded-full border border-stone-300 px-4 py-2 text-sm font-medium hover:bg-stone-50 hover:border-gold hover:text-gold active:border-gold active:text-gold disabled:opacity-50"
       >
         {busy ? "Membuat Gambar…" : "Unduh Gambar Story (9:16)"}
       </button>

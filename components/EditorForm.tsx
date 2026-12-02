@@ -160,7 +160,7 @@ export default function EditorForm({
           </Hint>
           <button
             type="button"
-            className="mt-2 rounded-full border border-stone-300 px-3 py-1.5 text-xs font-medium hover:bg-stone-50"
+            className="mt-2 rounded-full border border-stone-300 px-3 py-1.5 text-xs font-medium hover:bg-stone-50 hover:border-gold hover:text-gold active:border-gold active:text-gold"
             onClick={() => {
               const generated = slugify(`${content.groomName}-${content.brideName}`).slice(0, 60).replace(/-+$/, "");
               if (generated) setSlug(generated);
@@ -240,7 +240,7 @@ export default function EditorForm({
             </button>
           </div>
         ))}
-        <button type="button" className="rounded-full border border-stone-300 px-4 py-2 text-sm" onClick={() => set("loveStory", [...content.loveStory, { title: "", date: "", text: "" }])}>
+        <button type="button" className="rounded-full border border-stone-300 px-4 py-2 text-sm hover:border-gold hover:text-gold active:border-gold active:text-gold" onClick={() => set("loveStory", [...content.loveStory, { title: "", date: "", text: "" }])}>
           + Tambah Bab Cerita
         </button>
       </div>
@@ -308,7 +308,7 @@ export default function EditorForm({
             </button>
           </div>
         ))}
-        <button type="button" className="rounded-full border border-stone-300 px-4 py-2 text-sm" onClick={() => set("bankAccounts", [...content.bankAccounts, { bank: "", number: "", holder: "" }])}>
+        <button type="button" className="rounded-full border border-stone-300 px-4 py-2 text-sm hover:border-gold hover:text-gold active:border-gold active:text-gold" onClick={() => set("bankAccounts", [...content.bankAccounts, { bank: "", number: "", holder: "" }])}>
           + Tambah Rekening
         </button>
       </div>
@@ -396,7 +396,7 @@ export default function EditorForm({
         <button onClick={save} disabled={saving} className="flex-1 rounded-full bg-gold py-3.5 text-sm font-semibold text-white shadow-lg hover:opacity-90 disabled:opacity-50">
           {saving ? "Menyimpan..." : "Simpan Perubahan"}
         </button>
-        <a href={`/dashboard/invitations/${invitation.id}/preview`} className="rounded-full border border-ink bg-white px-6 py-3.5 text-sm font-medium shadow-lg">
+        <a href={`/dashboard/invitations/${invitation.id}/preview`} className="rounded-full border border-ink bg-white px-6 py-3.5 text-sm font-medium shadow-lg hover:border-gold hover:text-gold active:border-gold active:text-gold">
           Preview
         </a>
       </div>
