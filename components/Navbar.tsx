@@ -15,16 +15,16 @@ export default async function Navbar() {
           <Logo />
         </span>
         <nav className="hidden items-center gap-4 justify-self-center text-sm md:flex">
-          <Link href="/#katalog" className="text-stone-600 hover:text-ink dark:text-slate-300 dark:hover:text-white">
+          <Link href="/#katalog" className="text-stone-600 hover:text-gold active:text-gold focus-visible:text-gold dark:text-slate-300 dark:hover:text-gold dark:active:text-gold dark:focus-visible:text-gold">
             Katalog
           </Link>
-          <Link href="/#paket" className="text-stone-600 hover:text-ink dark:text-slate-300 dark:hover:text-white">
+          <Link href="/#paket" className="text-stone-600 hover:text-gold active:text-gold focus-visible:text-gold dark:text-slate-300 dark:hover:text-gold dark:active:text-gold dark:focus-visible:text-gold">
             Paket Harga
           </Link>
-          <Link href="/#testimoni" className="text-stone-600 hover:text-ink dark:text-slate-300 dark:hover:text-white">
+          <Link href="/#testimoni" className="text-stone-600 hover:text-gold active:text-gold focus-visible:text-gold dark:text-slate-300 dark:hover:text-gold dark:active:text-gold dark:focus-visible:text-gold">
             Testimoni
           </Link>
-          <Link href="/#faq" className="text-stone-600 hover:text-ink dark:text-slate-300 dark:hover:text-white">
+          <Link href="/#faq" className="text-stone-600 hover:text-gold active:text-gold focus-visible:text-gold dark:text-slate-300 dark:hover:text-gold dark:active:text-gold dark:focus-visible:text-gold">
             FAQ
           </Link>
         </nav>
