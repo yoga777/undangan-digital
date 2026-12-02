@@ -2,8 +2,12 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import EditorForm from "@/components/EditorForm";
 import { getCurrentUser } from "@/lib/auth";
-import { getCarriedDraft } from "@/lib/draftCarry";
-import { effectiveStatus, formatDateID, readDB } from "@/lib/store";
+import {
+  claimCarriedGuestDraft,
+  GUEST_OWNER_ID,
+  readCarriedDraft,
+} from "@/lib/draftCarry";
+import { effectiveStatus, formatDateID, logActivity, readDB, writeDB } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
@@ -15,16 +19,64 @@ export default async function EditInvitationPage({
   searchParams: Promise<{ activated?: string }>;
 }) {
   const user = await getCurrentUser();
-  if (!user) redirect("/login");
   const { id } = await params;
   const sp = await searchParams;
   const db = await readDB();
+
+  // MODE TAMU: tanpa sesi, editor tetap terbuka bila cookie draft_carry
+  // yang valid menunjuk draft tamu dengan id ini. Semua kolom bisa diubah
+  // lokal; tombol Simpan di EditorForm membuka modal "Masuk untuk
+  // Menyimpan" (tidak ada PATCH untuk tamu).
+  if (!user) {
+    const carried = await readCarriedDraft();
+    if (carried && carried.id === id && carried.userId === GUEST_OWNER_ID) {
+      const template = db.templates.find((t) => t.id === carried.templateId);
+      if (!template) notFound();
+      return (
+        <div className="mx-auto max-w-3xl px-4 py-10">
+          <Link href="/" className="text-sm text-stone-500 hover:text-ink">← Kembali ke Beranda</Link>
+          <h1 className="mt-3 font-display text-3xl">Editor Undangan</h1>
+          <p className="mt-1 text-sm text-stone-500">
+            Template {template.name} · Draft gratis — belum aktif
+          </p>
+          <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
+            <strong>Mode tamu</strong> — masuk untuk menyimpan undanganmu. Kamu
+            bebas mengisi dan mencoba editor ini sekarang; saat menekan
+            Simpan, kamu akan diminta masuk, dan draft ini otomatis menjadi
+            milik akunmu.
+          </div>
+          <div className="mt-8">
+            <EditorForm invitation={carried} template={template} guestMode />
+          </div>
+        </div>
+      );
+    }
+    redirect("/login");
+  }
+
   let inv = db.invitations.find((i) => i.id === id);
-  if (!inv) {
-    // Beda instance serverless: draft baru mungkin belum ada di DB
-    // instance ini. Baca dari cookie draft_carry (terverifikasi tanda
-    // tangan + id + pemilik) sebelum menyerah ke 404.
-    inv = (await getCarriedDraft(id, user.id)) ?? undefined;
+  let fromGuestCarry = false;
+  // Cookie draft_carry (terverifikasi tanda tangan) dipakai untuk dua hal:
+  // (1) draft MODE TAMU yang id-nya cocok diklaim ke akun ini — baik
+  // record-nya sudah ada di DB instance ini (ditulis draft route dengan
+  // pemilik "guest") maupun belum ada sama sekali (beda instance);
+  // (2) draft milik sendiri yang belum ada di DB instance ini dipakai
+  // apa adanya (anti-404 beda instance).
+  const carried = await readCarriedDraft();
+  const carryMatches = carried && carried.id === id ? carried : null;
+  if (carryMatches?.userId === GUEST_OWNER_ID && (!inv || inv.userId === GUEST_OWNER_ID || inv.userId === user.id)) {
+    const result = claimCarriedGuestDraft(db, carryMatches, user.id);
+    if (result) {
+      if (result.changed) {
+        logActivity(db, user.id, "claim_draft", "invitations", result.inv.id,
+          "Draft mode tamu diklaim ke akun (dari editor)");
+        await writeDB(db);
+      }
+      inv = result.inv;
+      fromGuestCarry = true;
+    }
+  } else if (!inv && carryMatches?.userId === user.id) {
+    inv = carryMatches;
   }
   if (!inv) notFound();
   if (inv.userId !== user.id && user.role !== "admin") {
@@ -85,7 +137,7 @@ export default async function EditInvitationPage({
         </p>
       )}
       <div className="mt-8">
-        <EditorForm invitation={inv} template={template} />
+        <EditorForm invitation={inv} template={template} claimOnMount={fromGuestCarry} />
       </div>
 
       {rsvps.length > 0 && (

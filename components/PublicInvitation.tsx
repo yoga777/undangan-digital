@@ -450,6 +450,15 @@ export default function PublicInvitation({
                     })
                   : null;
                 const dayNum = ev.date ? new Date(`${ev.date}T00:00:00`).getDate() : null;
+                // Tombol lokasi: pakai tautan Google Maps eksplisit dari
+                // editor bila diisi; bila kosong, bangun otomatis dari
+                // nama tempat + alamat. Tanpa keduanya, tombol disembunyikan.
+                const locationText = [ev.venue, ev.address].filter(Boolean).join(", ");
+                const mapsHref = ev.maps?.trim()
+                  ? ev.maps
+                  : locationText
+                    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(locationText)}`
+                    : null;
                 return (
                 <EventCard key={i}>
                   {isModern && dayNum !== null ? (
@@ -485,8 +494,8 @@ export default function PublicInvitation({
                   <p className="mt-3 font-medium">{ev.venue}</p>
                   <p className="text-sm text-stone-500">{ev.address}</p>
                   <div className={`mt-4 flex flex-wrap gap-2 ${isModern ? "" : "justify-center"}`}>
-                    {ev.maps && (
-                      <a href={ev.maps} target="_blank" rel="noreferrer" className={btnOutlineCls} style={{ borderColor: primary, color: primary }}>
+                    {mapsHref && (
+                      <a href={mapsHref} target="_blank" rel="noreferrer" className={btnOutlineCls} style={{ borderColor: primary, color: primary }}>
                         {t.mapsButton}
                       </a>
                     )}

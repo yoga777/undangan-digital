@@ -1,9 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import type { Invitation, InvitationLanguage, InvitationTemplate } from "@/lib/types";
 import { MUSIC_LIBRARY } from "@/lib/music";
+import { slugify } from "@/lib/format";
 import { useConfirm } from "@/components/ConfirmProvider";
+
+const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 const inputCls = "w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm";
 const labelCls = "mb-1 block text-xs font-medium uppercase tracking-wide text-stone-500";
@@ -34,12 +38,34 @@ function Hint({ children }: { children: React.ReactNode }) {
 export default function EditorForm({
   invitation,
   template,
+  guestMode = false,
+  claimOnMount = false,
 }: {
   invitation: Invitation;
   template: InvitationTemplate;
+  // Mode tamu: editor dibuka tanpa login (draft dari cookie draft_carry).
+  // Semua kolom bisa diubah lokal, tetapi tombol Simpan tidak memanggil
+  // PATCH — ia membuka modal "Masuk untuk Menyimpan".
+  guestMode?: boolean;
+  // True bila undangan ini berasal dari draft tamu: picu klaim di server
+  // (POST /api/invitations/claim) sekali saat editor dibuka oleh pengguna
+  // yang sudah masuk, agar cookie carry tersegar dengan pemilik baru.
+  claimOnMount?: boolean;
 }) {
   const confirm = useConfirm();
+  const router = useRouter();
   const [name, setName] = useState(invitation.name);
+  const [slug, setSlug] = useState(invitation.slug);
+  const [origin, setOrigin] = useState("");
+
+  useEffect(() => {
+    setOrigin(window.location.origin);
+  }, []);
+
+  useEffect(() => {
+    if (!claimOnMount) return;
+    fetch("/api/invitations/claim", { method: "POST" }).catch(() => {});
+  }, [claimOnMount]);
   const [content, setContent] = useState(invitation.content);
   const [design, setDesign] = useState(invitation.design);
   const [pin, setPin] = useState(invitation.pin ?? "");
@@ -54,6 +80,27 @@ export default function EditorForm({
     setContent((prev) => ({ ...prev, [key]: value }));
 
   async function save() {
+    // Mode tamu: tidak ada penyimpanan ke server. Login diminta di titik
+    // ini — setelah masuk, draft tamu diklaim ke akun dan editor yang sama
+    // terbuka kembali (parameter ?next= di halaman masuk).
+    if (guestMode) {
+      const ok = await confirm({
+        title: "Masuk untuk Menyimpan",
+        message:
+          "Kamu sedang mencoba dalam mode tamu. Masuk atau daftar dulu agar undangan ini tersimpan di akunmu dan bisa diaktifkan — setelah masuk, kamu kembali ke editor ini dan draft-nya otomatis menjadi milikmu.",
+        confirmLabel: "Masuk",
+        cancelLabel: "Nanti Saja",
+      });
+      if (!ok) return;
+      router.push(`/login?next=${encodeURIComponent(`/dashboard/invitations/${invitation.id}/edit`)}`);
+      return;
+    }
+    const cleanSlug = slug.trim().toLowerCase();
+    if (!SLUG_PATTERN.test(cleanSlug) || cleanSlug.length < 3 || cleanSlug.length > 60) {
+      setMessage("");
+      setError("Format URL undangan tidak valid: gunakan 3–60 karakter huruf kecil, angka, dan tanda hubung (tanpa spasi).");
+      return;
+    }
     const ok = await confirm({
       title: "Simpan perubahan undangan?",
       message: "Seluruh perubahan pada formulir ini akan disimpan dan menggantikan isi undangan yang tersimpan sebelumnya.",
@@ -68,6 +115,7 @@ export default function EditorForm({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         name,
+        slug: cleanSlug,
         content,
         design,
         pin: pin.trim(),
@@ -95,8 +143,31 @@ export default function EditorForm({
         <Field label="Nama Undangan (internal)">
           <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} />
         </Field>
-        <Field label="Slug / URL Publik">
-          <input className={inputCls} value={`/invitation/${invitation.slug}`} disabled />
+        <Field label="Nama URL Undangan">
+          <div className="flex items-stretch overflow-hidden rounded-lg border border-stone-300 bg-white">
+            <span className="flex max-w-[55%] items-center truncate bg-stone-50 px-2 text-xs text-stone-500">
+              {origin ? `${origin}/invitation/` : "/invitation/"}
+            </span>
+            <input
+              className="w-full px-2 py-2.5 text-sm outline-none"
+              value={slug}
+              onChange={(e) => setSlug(e.target.value)}
+              placeholder="nama-pasangan"
+            />
+          </div>
+          <Hint>
+            Huruf kecil, angka, dan tanda hubung (3–60 karakter). Mengganti URL membuat tautan lama tidak berlaku lagi.
+          </Hint>
+          <button
+            type="button"
+            className="mt-2 rounded-full border border-stone-300 px-3 py-1.5 text-xs font-medium hover:bg-stone-50"
+            onClick={() => {
+              const generated = slugify(`${content.groomName}-${content.brideName}`).slice(0, 60).replace(/-+$/, "");
+              if (generated) setSlug(generated);
+            }}
+          >
+            Pakai Nama Pasangan
+          </button>
         </Field>
       </div>
       <Field label="Kata Pengantar">
@@ -133,9 +204,9 @@ export default function EditorForm({
         <Field label="Jam"><input className={inputCls} value={content.akadTime} onChange={(e) => set("akadTime", e.target.value)} placeholder="08.00 – 10.00 WIB" /></Field>
         <Field label="Tempat"><input className={inputCls} value={content.akadVenue} onChange={(e) => set("akadVenue", e.target.value)} /></Field>
         <Field label="Alamat"><input className={inputCls} value={content.akadAddress} onChange={(e) => set("akadAddress", e.target.value)} /></Field>
-        <Field label="URL Google Maps">
+        <Field label="Tautan Google Maps Akad">
           <input className={inputCls} value={content.akadMapsUrl} onChange={(e) => set("akadMapsUrl", e.target.value)} placeholder="https://maps.google.com/..." />
-          <Hint>Cara dapat: buka Google Maps → cari lokasi → Bagikan → Salin tautan, lalu tempel di sini.</Hint>
+          <Hint>Opsional. Cara dapat: buka Google Maps → cari lokasi → Bagikan → Salin tautan, lalu tempel di sini. Bila kosong, tombol lokasi di undangan otomatis memakai nama tempat + alamat.</Hint>
         </Field>
       </div>
 
@@ -145,9 +216,9 @@ export default function EditorForm({
         <Field label="Jam"><input className={inputCls} value={content.receptionTime} onChange={(e) => set("receptionTime", e.target.value)} placeholder="11.00 – 13.00 WIB" /></Field>
         <Field label="Tempat"><input className={inputCls} value={content.receptionVenue} onChange={(e) => set("receptionVenue", e.target.value)} /></Field>
         <Field label="Alamat"><input className={inputCls} value={content.receptionAddress} onChange={(e) => set("receptionAddress", e.target.value)} /></Field>
-        <Field label="URL Google Maps">
+        <Field label="Tautan Google Maps Resepsi">
           <input className={inputCls} value={content.receptionMapsUrl} onChange={(e) => set("receptionMapsUrl", e.target.value)} placeholder="https://maps.google.com/..." />
-          <Hint>Cara dapat: buka Google Maps → cari lokasi → Bagikan → Salin tautan, lalu tempel di sini.</Hint>
+          <Hint>Opsional. Cara dapat: buka Google Maps → cari lokasi → Bagikan → Salin tautan, lalu tempel di sini. Bila kosong, tombol lokasi di undangan otomatis memakai nama tempat + alamat.</Hint>
         </Field>
       </div>
 

@@ -3,9 +3,10 @@ import { redirect } from "next/navigation";
 import PublishToggle from "@/components/PublishToggle";
 import SharePanel from "@/components/SharePanel";
 import { getCurrentUser } from "@/lib/auth";
+import { claimCarriedGuestDraft, GUEST_OWNER_ID, readCarriedDraft } from "@/lib/draftCarry";
 import { guestKey } from "@/lib/guest";
 import { orderStatusLabel } from "@/lib/format";
-import { effectiveStatus, formatDateID, formatRupiah, readDB } from "@/lib/store";
+import { effectiveStatus, formatDateID, formatRupiah, logActivity, readDB, writeDB } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +23,18 @@ export default async function DashboardPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   const db = await readDB();
+  // Klaim draft mode tamu: bila browser membawa cookie draft_carry milik
+  // tamu (draft dibuat sebelum masuk), jadikan milik pengguna ini agar
+  // langsung muncul di "Undangan Saya". Idempoten.
+  const carried = await readCarriedDraft();
+  if (carried && carried.userId === GUEST_OWNER_ID) {
+    const result = claimCarriedGuestDraft(db, carried, user.id);
+    if (result?.changed) {
+      logActivity(db, user.id, "claim_draft", "invitations", result.inv.id,
+        "Draft mode tamu diklaim ke akun (dari dashboard)");
+      await writeDB(db);
+    }
+  }
   const myInvitations = db.invitations.filter((i) => i.userId === user.id);
   const myOrders = db.orders.filter((o) => o.userId === user.id);
   const active = myInvitations.filter((i) => effectiveStatus(i) === "active").length;

@@ -7,8 +7,12 @@ import GoogleButton from "./GoogleButton";
 import Logo from "./Logo";
 import PasswordInput from "./PasswordInput";
 
-export default function AuthForm({ mode }: { mode: "login" | "register" }) {
+export default function AuthForm({ mode, next }: { mode: "login" | "register"; next?: string }) {
   const router = useRouter();
+  // Tujuan setelah masuk (mis. kembali ke editor draft tamu). Hanya path
+  // internal yang diawali "/" — selain itu abaikan demi keamanan.
+  const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : null;
+  const nextQuery = safeNext ? `?next=${encodeURIComponent(safeNext)}` : "";
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -50,7 +54,13 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
       setCheckEmail({ email: data.email ?? email, link: data.verificationLink ?? null, demo: !!data.demoMode });
       return;
     }
-    router.push(data.user?.role === "admin" ? "/admin" : "/dashboard");
+    router.push(
+      safeNext && data.user?.role !== "admin"
+        ? safeNext
+        : data.user?.role === "admin"
+          ? "/admin"
+          : "/dashboard"
+    );
     router.refresh();
   }
 
@@ -107,7 +117,7 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
             </a>
           </div>
         )}
-        <Link href="/login" className="inline-block rounded-full bg-gold px-6 py-3 text-sm font-semibold text-white hover:opacity-90">
+        <Link href={`/login${nextQuery}`} className="inline-block rounded-full bg-gold px-6 py-3 text-sm font-semibold text-white hover:opacity-90">
           Ke Halaman Masuk
         </Link>
       </div>
@@ -174,9 +184,9 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
       <GoogleButton label={mode === "register" ? "Daftar dengan Google" : "Masuk dengan Google"} />
       <p className="text-center text-sm text-stone-500">
         {mode === "register" ? (
-          <>Sudah punya akun? <Link href="/login" className="font-medium text-gold">Masuk</Link></>
+          <>Sudah punya akun? <Link href={`/login${nextQuery}`} className="font-medium text-gold">Masuk</Link></>
         ) : (
-          <>Belum punya akun? <Link href="/register" className="font-medium text-gold">Daftar</Link></>
+          <>Belum punya akun? <Link href={`/register${nextQuery}`} className="font-medium text-gold">Daftar</Link></>
         )}
       </p>
       {mode === "login" && (

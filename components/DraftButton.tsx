@@ -5,7 +5,9 @@ import { useState } from "react";
 import { useConfirm } from "@/components/ConfirmProvider";
 
 // Fase A — tombol "Coba Gratis": membuat draft undangan gratis dari
-// template ini lalu membuka editor. Belum login → diarahkan ke /login.
+// template ini lalu membuka editor. Boleh tanpa login (mode tamu): draft
+// dimiliki penanda tamu dan dibuka lewat cookie draft_carry; login baru
+// diminta saat menyimpan ke akun atau membayar.
 export default function DraftButton({
   templateId,
   className = "",
@@ -30,7 +32,7 @@ export default function DraftButton({
     const ok = await confirm({
       title: "Buat draft undangan gratis?",
       message:
-        "Draft undangan dari template ini akan dibuat di akun Anda dan langsung dibuka di editor. Draft belum tampil publik sampai diaktifkan dengan paket.",
+        "Draft undangan dari template ini akan dibuat dan langsung dibuka di editor — tanpa perlu masuk dulu. Draft belum tampil publik sampai diaktifkan dengan paket.",
       confirmLabel: "Ya, Buat Draft",
     });
     if (!ok) return;
@@ -47,10 +49,6 @@ export default function DraftButton({
     });
     const data = await res.json().catch(() => ({}));
     setLoading(false);
-    if (res.status === 401) {
-      router.push("/login");
-      return;
-    }
     if (!res.ok) {
       setError(data.error ?? "Gagal membuat draft.");
       return;

@@ -12,6 +12,7 @@ export type ConfirmOptions = {
   title: string;
   message: string;
   confirmLabel?: string;
+  cancelLabel?: string;
   danger?: boolean;
 };
 
@@ -49,6 +50,7 @@ export default function ConfirmProvider({ children }: { children: React.ReactNod
         title={state.title}
         message={state.message}
         confirmLabel={state.confirmLabel}
+        cancelLabel={state.cancelLabel}
         danger={state.danger ?? false}
         onCancel={() => settle(false)}
         onConfirm={() => settle(true)}

@@ -20,23 +20,19 @@ export default function CatalogClient({
 
   const filtered = useMemo(
     () =>
-      templates.filter(
-        (t) =>
+      templates.filter((t) => {
+        const catName = categories.find((c) => c.id === t.categoryId)?.name ?? "";
+        return (
           (cat === "semua" || t.categoryId === cat) &&
-          (t.name + " " + t.description).toLowerCase().includes(query.toLowerCase())
-      ),
-    [templates, cat, query]
+          (t.name + " " + t.description + " " + catName).toLowerCase().includes(query.toLowerCase())
+        );
+      }),
+    [templates, categories, cat, query]
   );
 
   return (
     <div>
-      <div className="mb-6 flex flex-col gap-3 sm:flex-row">
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Cari template..."
-          className="w-full rounded-full border border-stone-300 bg-white px-4 py-2.5 text-sm sm:max-w-xs"
-        />
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap gap-2">
           <button
             onClick={() => setCat("semua")}
@@ -54,6 +50,12 @@ export default function CatalogClient({
             </button>
           ))}
         </div>
+        <input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Cari kata kunci katalog, cth: Jawa Klasik"
+          className="w-full rounded-full border border-stone-300 bg-white px-4 py-2.5 text-sm sm:w-80 sm:shrink-0"
+        />
       </div>
 
       {filtered.length === 0 && (

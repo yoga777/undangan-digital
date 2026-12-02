@@ -1,6 +1,13 @@
 import { cookies } from "next/headers";
 import { signTokenPayload, verifyTokenSignature } from "./auth";
-import type { Invitation } from "./types";
+import type { DB, Invitation } from "./types";
+
+// Penanda pemilik untuk draft yang dibuat TANPA login (mode tamu, revisi
+// reviewer): pengunjung boleh mencoba membuat & mengedit draft hanya dengan
+// cookie draft_carry bertanda tangan ini. Draft tamu menjadi milik akun
+// sungguhan lewat proses klaim (claimCarriedGuestDraft) saat pemilik cookie
+// masuk — login hanya diminta saat menyimpan ke akun / membayar.
+export const GUEST_OWNER_ID = "guest";
 
 // ---------------------------------------------------------------------------
 // Cookie "draft_carry": salinan MANDIRI bertanda tangan dari draft undangan
@@ -71,11 +78,47 @@ export async function getCarriedDraft(
   invitationId: string,
   userId: string
 ): Promise<Invitation | null> {
-  const cookieStore = await cookies();
-  const token = cookieStore.get(DRAFT_CARRY_COOKIE)?.value;
-  if (!token) return null;
-  const inv = parseDraftCarryToken(token);
+  const inv = await readCarriedDraft();
   if (!inv) return null;
   if (inv.id !== invitationId || inv.userId !== userId) return null;
   return inv;
+}
+
+// Baca draft dari cookie TANPA memeriksa pemilik — pemanggil wajib
+// memeriksa sendiri inv.id dan inv.userId (mis. === GUEST_OWNER_ID untuk
+// mode tamu, atau === id pengguna yang masuk untuk klaim).
+export async function readCarriedDraft(): Promise<Invitation | null> {
+  const cookieStore = await cookies();
+  const token = cookieStore.get(DRAFT_CARRY_COOKIE)?.value;
+  if (!token) return null;
+  return parseDraftCarryToken(token);
+}
+
+// Klaim draft tamu dari cookie menjadi milik pengguna yang masuk.
+// Mengembalikan undangan hasil klaim + apakah ada perubahan (changed);
+// null bila carry bukan milik tamu atau id-nya ternyata milik pengguna
+// lain. Memutasi `db` — pemanggil bertanggung jawab memanggil writeDB.
+export function claimCarriedGuestDraft(
+  db: DB,
+  carried: Invitation,
+  userId: string
+): { inv: Invitation; changed: boolean } | null {
+  if (carried.userId !== GUEST_OWNER_ID) return null;
+  const existing = db.invitations.find((i) => i.id === carried.id);
+  if (existing) {
+    if (existing.userId === userId) return { inv: existing, changed: false };
+    if (existing.userId !== GUEST_OWNER_ID) return null;
+    // Record tamu yang ditulis draft route di instance yang sama:
+    // alihkan pemiliknya ke pengguna ini.
+    existing.userId = userId;
+    existing.updatedAt = new Date().toISOString();
+    return { inv: existing, changed: true };
+  }
+  const claimed: Invitation = {
+    ...carried,
+    userId,
+    updatedAt: new Date().toISOString(),
+  };
+  db.invitations.unshift(claimed);
+  return { inv: claimed, changed: true };
 }

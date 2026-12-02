@@ -19,7 +19,13 @@ export default async function Navbar() {
             Katalog
           </Link>
           <Link href="/#paket" className="hidden text-stone-600 hover:text-ink dark:text-slate-300 dark:hover:text-white sm:inline">
-            Paket
+            Paket Harga
+          </Link>
+          <Link href="/#testimoni" className="hidden text-stone-600 hover:text-ink dark:text-slate-300 dark:hover:text-white sm:inline">
+            Testimoni
+          </Link>
+          <Link href="/#faq" className="hidden text-stone-600 hover:text-ink dark:text-slate-300 dark:hover:text-white sm:inline">
+            FAQ
           </Link>
           {user ? (
             <>
@@ -41,7 +47,10 @@ export default async function Navbar() {
             </>
           ) : (
             <>
-              <Link href="/login" className="px-1.5 py-1.5 text-xs text-stone-600 hover:text-ink dark:text-slate-300 dark:hover:text-white min-[480px]:text-[13px] sm:px-3 sm:text-sm">
+              <Link
+                href="/login"
+                className="rounded-full border border-ink px-1.5 py-1.5 text-xs font-medium text-ink hover:bg-white dark:border-slate-300 dark:text-slate-100 dark:hover:bg-slate-800 min-[480px]:text-[13px] sm:px-3 sm:text-sm"
+              >
                 Masuk
               </Link>
               <Link
@@ -50,6 +59,7 @@ export default async function Navbar() {
               >
                 Daftar
               </Link>
+              <span aria-hidden className="mx-0.5 hidden h-6 w-px bg-stone-300 dark:bg-slate-600 sm:block" />
             </>
           )}
           <ThemeToggle />

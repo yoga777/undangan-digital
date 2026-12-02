@@ -114,20 +114,16 @@ export default async function HomePage() {
         <div className="mx-auto max-w-6xl px-4 py-10 text-center sm:py-20">
           <p className="text-xs uppercase tracking-[0.3em] text-gold">Undangan Pernikahan Digital</p>
           <h1 className="mx-auto mt-4 max-w-2xl font-display text-4xl leading-tight sm:text-5xl">
-            Buat Undangan Pernikahan Digitalmu Sendiri
+            Wujudkan Undangan Pernikahan Impianmu dengan Lebih Praktis
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-stone-600">
-            Coba gratis dulu: pilih tema, buat draft, isi data mempelai & acara,
-            dan lihat hasilnya. Bayar hanya saat undanganmu siap diaktifkan dan dibagikan.
+            Mulai buat undangan pernikahan impianmu secara gratis. Pilih desain favorit dan personalisasikan sesuai momen spesialmu.
           </p>
           <div className="mx-auto mt-8 flex max-w-md flex-col justify-center gap-3 sm:max-w-none sm:flex-row sm:flex-wrap">
             <a href="#katalog" className="rounded-full bg-gold px-6 py-3 text-center text-sm font-semibold text-white hover:opacity-90">
-              Coba Gratis — Buat Undangan
+              Coba Gratis Sekarang
             </a>
-            <a href="#katalog" className="rounded-full border border-ink px-6 py-3 text-center text-sm font-medium hover:bg-white dark:hover:bg-slate-800">
-              Lihat Tema
-            </a>
-            <Link href="/invitation/andi-sinta" className="rounded-full border border-stone-300 px-6 py-3 text-center text-sm font-medium hover:bg-white dark:hover:bg-slate-800">
+            <Link href="/invitation/andi-sinta" className="rounded-full border border-ink px-6 py-3 text-center text-sm font-medium hover:bg-white dark:hover:bg-slate-800">
               Lihat Contoh Undangan
             </Link>
           </div>
@@ -142,9 +138,9 @@ export default async function HomePage() {
 
       {/* 2) TEMA PILIHAN */}
       <section id="katalog" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-10 sm:py-14">
-        <h2 className="font-display text-3xl">Tema Pilihan</h2>
+        <h2 className="font-display text-3xl">Katalog Undangan</h2>
         <p className="mb-8 mt-1 text-stone-500">
-          Ketuk Preview untuk melihat contoh tema, atau langsung Coba Gratis — nama dan data diisi di editor setelah draft dibuat.
+          Pilih tema dan buat undangan pernikahan impianmu — ketuk Preview untuk melihat contoh tema, atau langsung Coba Gratis tanpa perlu masuk dulu.
         </p>
         <CatalogClient templates={templates} categories={db.categories} minPrice={minPrice} />
       </section>
@@ -173,7 +169,7 @@ export default async function HomePage() {
       </section>
 
       {/* 5) TESTIMONI */}
-      <section className="border-t border-stone-200 bg-cream">
+      <section id="testimoni" className="scroll-mt-20 border-t border-stone-200 bg-cream">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
           <h2 className="text-center font-display text-3xl">Kata Mereka</h2>
           <div className="mt-10 grid gap-6 md:grid-cols-3">
@@ -203,19 +199,34 @@ export default async function HomePage() {
             lacak pembuka. Masa aktif dihitung sejak pembayaran berhasil.
           </p>
           <div className="grid gap-6 md:grid-cols-3">
-            {packages.map((p) => (
-              <div key={p.id} className="rounded-2xl border border-stone-200 bg-cream p-6 text-center">
-                <h3 className="font-display text-xl">{p.name}</h3>
-                <p className="mt-1 text-sm text-stone-500">{p.description}</p>
-                <p className="mt-4 font-display text-3xl font-semibold">{formatRupiah(p.price)}</p>
-                <p className="text-sm text-stone-500">{p.durationDays} hari masa aktif</p>
-                <ul className="mt-4 space-y-1 text-sm text-stone-600">
-                  {p.features.map((f) => (
-                    <li key={f}>✓ {f}</li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+            {packages.map((p) => {
+              const featured = p.name === "Standard";
+              return (
+                <div
+                  key={p.id}
+                  className={
+                    featured
+                      ? "relative rounded-2xl border-2 border-gold bg-white p-6 text-center shadow-lg ring-1 ring-gold md:-translate-y-1"
+                      : "rounded-2xl border border-stone-200 bg-cream p-6 text-center"
+                  }
+                >
+                  {featured && (
+                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-gold px-3 py-1 text-xs font-semibold text-white shadow">
+                      Paling Populer
+                    </span>
+                  )}
+                  <h3 className="font-display text-xl">{p.name}</h3>
+                  <p className="mt-1 text-sm text-stone-500">{p.description}</p>
+                  <p className="mt-4 font-display text-3xl font-semibold">{formatRupiah(p.price)}</p>
+                  <p className="text-sm text-stone-500">{p.durationDays} hari masa aktif</p>
+                  <ul className="mt-4 space-y-1 text-sm text-stone-600">
+                    {p.features.map((f) => (
+                      <li key={f}>✓ {f}</li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
           </div>
 
           <h3 className="mt-14 text-center font-display text-2xl">Bandingkan Semua Paket</h3>
@@ -225,7 +236,7 @@ export default async function HomePage() {
                 <tr>
                   <th className="px-4 py-3">Fitur</th>
                   {packages.map((p) => (
-                    <th key={p.id} className="px-4 py-3 text-center">{p.name}</th>
+                    <th key={p.id} className={`px-4 py-3 text-center ${p.name === "Standard" ? "font-bold text-ink" : ""}`}>{p.name}</th>
                   ))}
                 </tr>
               </thead>
@@ -245,7 +256,7 @@ export default async function HomePage() {
       </section>
 
       {/* 7) FAQ */}
-      <section className="mx-auto max-w-3xl px-4 py-10 sm:py-14">
+      <section id="faq" className="mx-auto max-w-3xl scroll-mt-20 px-4 py-10 sm:py-14">
         <h2 className="text-center font-display text-3xl">Sering Ditanyakan</h2>
         <div className="mt-8 space-y-3">
           {FAQS.map((f) => (
