@@ -160,7 +160,7 @@ export default async function HomePage() {
       <section className="bg-cream">
         <div className="mx-auto max-w-6xl px-4 py-10 text-center sm:py-20">
           <p className="text-xs uppercase tracking-[0.3em] text-gold">Undangan Pernikahan Digital</p>
-          <h1 className="mx-auto mt-4 max-w-2xl font-display text-4xl leading-tight sm:text-5xl">
+          <h1 className="mx-auto mt-4 max-w-2xl font-display text-4xl leading-[1.875] sm:text-5xl">
             Wujudkan Undangan Pernikahan Impianmu dengan Lebih Praktis
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-stone-600">

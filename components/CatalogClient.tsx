@@ -32,8 +32,8 @@ export default function CatalogClient({
 
   return (
     <div>
-      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap gap-2">
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between lg:grid lg:grid-cols-3 lg:gap-6">
+        <div className="flex flex-wrap gap-2 lg:col-span-2">
           <button
             onClick={() => setCat("semua")}
             className={`rounded-full px-4 py-2 text-sm font-medium ${cat === "semua" ? "bg-ink text-white" : "bg-white text-stone-600 border border-stone-300"}`}
@@ -54,7 +54,7 @@ export default function CatalogClient({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Cari kata kunci katalog, cth: Jawa Klasik"
-          className="w-full rounded-full border border-stone-300 bg-white px-4 py-2.5 text-sm sm:w-80 sm:shrink-0"
+          className="w-full rounded-full border border-stone-300 bg-white px-4 py-2.5 text-sm sm:w-80 sm:shrink-0 lg:w-full lg:shrink"
         />
       </div>
 

@@ -10,23 +10,25 @@ export default async function Navbar() {
   const user = await getCurrentUser();
   return (
     <header className="sticky top-0 z-40 border-b border-stone-200 bg-cream/95 backdrop-blur dark:border-slate-700 dark:bg-slate-900/95">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-2 sm:px-4">
-        <span className="shrink-0 max-[479px]:[&_a]:gap-1 max-[479px]:[&_img]:h-auto max-[479px]:[&_img]:w-[22px] max-[479px]:[&_span]:text-[15px] max-[479px]:[&_span]:tracking-normal">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-2 sm:px-4 md:grid md:grid-cols-[1fr_auto_1fr]">
+        <span className="shrink-0 justify-self-start max-[479px]:[&_a]:gap-1 max-[479px]:[&_img]:h-auto max-[479px]:[&_img]:w-[22px] max-[479px]:[&_span]:text-[15px] max-[479px]:[&_span]:tracking-normal">
           <Logo />
         </span>
-        <nav className="flex items-center gap-0.5 text-sm sm:gap-4">
-          <Link href="/#katalog" className="hidden text-stone-600 hover:text-ink dark:text-slate-300 dark:hover:text-white sm:inline">
+        <nav className="hidden items-center gap-4 justify-self-center text-sm md:flex">
+          <Link href="/#katalog" className="text-stone-600 hover:text-ink dark:text-slate-300 dark:hover:text-white">
             Katalog
           </Link>
-          <Link href="/#paket" className="hidden text-stone-600 hover:text-ink dark:text-slate-300 dark:hover:text-white sm:inline">
+          <Link href="/#paket" className="text-stone-600 hover:text-ink dark:text-slate-300 dark:hover:text-white">
             Paket Harga
           </Link>
-          <Link href="/#testimoni" className="hidden text-stone-600 hover:text-ink dark:text-slate-300 dark:hover:text-white sm:inline">
+          <Link href="/#testimoni" className="text-stone-600 hover:text-ink dark:text-slate-300 dark:hover:text-white">
             Testimoni
           </Link>
-          <Link href="/#faq" className="hidden text-stone-600 hover:text-ink dark:text-slate-300 dark:hover:text-white sm:inline">
+          <Link href="/#faq" className="text-stone-600 hover:text-ink dark:text-slate-300 dark:hover:text-white">
             FAQ
           </Link>
+        </nav>
+        <div className="flex items-center gap-0.5 justify-self-end text-sm sm:gap-4">
           {user ? (
             <>
               {user.role === "admin" && (
@@ -63,7 +65,7 @@ export default async function Navbar() {
             </>
           )}
           <ThemeToggle />
-        </nav>
+        </div>
       </div>
     </header>
   );
