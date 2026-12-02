@@ -49,18 +49,20 @@ export default async function Navbar() {
             </>
           ) : (
             <>
-              <Link
-                href="/login"
-                className="rounded-full border border-ink px-1.5 py-1.5 text-xs font-medium text-ink hover:border-gold hover:text-gold hover:bg-white active:border-gold active:text-gold dark:border-slate-300 dark:text-slate-100 dark:hover:border-gold dark:hover:text-gold dark:hover:bg-slate-800 dark:active:border-gold dark:active:text-gold min-[480px]:text-[13px] sm:px-3 sm:text-sm"
-              >
-                Masuk
-              </Link>
-              <Link
-                href="/register"
-                className="rounded-full bg-gold px-1.5 py-1.5 text-xs font-medium text-white hover:opacity-90 min-[480px]:text-[13px] sm:px-3 sm:text-sm"
-              >
-                Daftar
-              </Link>
+              <span className="flex items-center gap-2.5">
+                <Link
+                  href="/login"
+                  className="rounded-full border border-ink px-1.5 py-1.5 text-xs font-medium text-ink hover:border-gold hover:text-gold hover:bg-white active:border-gold active:text-gold dark:border-slate-300 dark:text-slate-100 dark:hover:border-gold dark:hover:text-gold dark:hover:bg-slate-800 dark:active:border-gold dark:active:text-gold min-[480px]:text-[13px] sm:px-3 sm:text-sm"
+                >
+                  Masuk
+                </Link>
+                <Link
+                  href="/register"
+                  className="rounded-full bg-gold px-1.5 py-1.5 text-xs font-medium text-white hover:opacity-90 min-[480px]:text-[13px] sm:px-3 sm:text-sm"
+                >
+                  Daftar
+                </Link>
+              </span>
               <span aria-hidden className="mx-0.5 hidden h-6 w-px bg-stone-300 dark:bg-slate-600 sm:block" />
             </>
           )}
