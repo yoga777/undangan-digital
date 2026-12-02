@@ -1,6 +1,6 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import CatalogClient from "@/components/CatalogClient";
-import OrbitFeatures from "@/components/OrbitFeatures";
 import { formatRupiah, readDB } from "@/lib/store";
 import { isMidtransConfigured } from "@/lib/midtrans";
 
@@ -28,9 +28,10 @@ const INCLUDED_FEATURES: { title: string; desc: string; label: string; icon: str
   { title: "Lacak Siapa Sudah Membuka", icon: "eye", desc: "Lihat tamu bernama yang sudah membuka undanganmu dari dashboard.", label: "Semua paket" },
 ];
 
-// Enam fitur utama yang tampil mengorbit di section Keunggulan;
-// daftar lengkapnya tetap ada di tabel perbandingan paket.
-const ORBIT_HIGHLIGHTS = [
+// Enam fitur utama yang tampil sebagai grid kartu di section
+// "Semua Sudah Termasuk"; daftar lengkapnya tetap ada di tabel
+// perbandingan paket.
+const HIGHLIGHT_FEATURES = [
   "Nama Tamu di Setiap Undangan",
   "RSVP & Rekap Kehadiran",
   "Ucapan & Doa dari Tamu",
@@ -38,6 +39,52 @@ const ORBIT_HIGHLIGHTS = [
   "Foto & Galeri",
   "Musik Latar",
 ];
+
+// Ikon garis (stroke) untuk kartu fitur — gaya yang sama seperti
+// kartu lama: tanpa kotak latar, satu warna aksen.
+const FEATURE_ICONS: Record<string, ReactNode> = {
+  user: (
+    <>
+      <circle cx="11" cy="8" r="3.5" />
+      <path d="M5 20c.7-3.2 3-5 6-5 1.2 0 2.3.3 3.2.8" strokeLinecap="round" />
+      <path d="M15.5 12.5l6 6M21.5 12.5l-6 6" strokeLinecap="round" transform="translate(-1.5 1.5) scale(0.85)" />
+    </>
+  ),
+  clipboard: (
+    <>
+      <rect x="5" y="4" width="14" height="17" rx="2" />
+      <path d="M9 4.5V3h6v1.5" />
+      <path d="M8.5 13.5l2.5 2.5 4.5-5" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  ),
+  chat: (
+    <>
+      <path d="M20 12a8 8 0 1 1-3.5-6.6L20 5l-.6 3.4c.4 1.1.6 2.3.6 3.6z" strokeLinejoin="round" />
+      <path d="M12 15.2s-2.6-1.5-2.6-3.1c0-.9 1-1.5 1.7-.9l.9.8.9-.8c.7-.6 1.7 0 1.7.9 0 1.6-2.6 3.1-2.6 3.1z" strokeLinejoin="round" />
+    </>
+  ),
+  wallet: (
+    <>
+      <rect x="3" y="6" width="18" height="13" rx="2.5" />
+      <path d="M3 10h18" />
+      <path d="M16.5 15h.01" strokeLinecap="round" strokeWidth="2.2" />
+    </>
+  ),
+  image: (
+    <>
+      <rect x="3" y="4.5" width="18" height="15" rx="2" />
+      <circle cx="9" cy="10" r="1.8" />
+      <path d="M4 18l5-5 3 3 3.5-3.5L20 17" strokeLinejoin="round" />
+    </>
+  ),
+  music: (
+    <>
+      <path d="M9 18.5V6l10-2v11.5" strokeLinejoin="round" />
+      <circle cx="6.5" cy="18.5" r="2.5" />
+      <circle cx="16.5" cy="15.5" r="2.5" />
+    </>
+  ),
+};
 
 const TESTIMONIALS = [
   {
@@ -145,8 +192,35 @@ export default async function HomePage() {
         <CatalogClient templates={templates} categories={db.categories} minPrice={minPrice} />
       </section>
 
-      {/* 3) KEUNGGULAN — SEMUA SUDAH TERMASUK (Orbiting Cards ala Velox) */}
-      <OrbitFeatures features={INCLUDED_FEATURES.filter((f) => ORBIT_HIGHLIGHTS.includes(f.title))} />
+      {/* 3) KEUNGGULAN — SEMUA SUDAH TERMASUK (grid kartu biasa) */}
+      <section className="border-t border-stone-200 bg-cream">
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
+          <p className="text-center text-sm font-medium text-stone-500">
+            Satu tautan untuk semua tamu. Ini yang kamu dapat, dan di paket mana tersedia.
+          </p>
+          <h2 className="mt-4 text-center font-display text-3xl sm:text-4xl">Semua Sudah Termasuk</h2>
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {INCLUDED_FEATURES.filter((f) => HIGHLIGHT_FEATURES.includes(f.title)).map((f) => (
+              <div key={f.title} className="rounded-2xl border border-stone-200 bg-white p-6">
+                <div className="flex items-center gap-4">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    className="h-8 w-8 shrink-0 text-gold"
+                    aria-hidden="true"
+                  >
+                    {FEATURE_ICONS[f.icon]}
+                  </svg>
+                  <h3 className="font-display text-lg leading-snug">{f.title}</h3>
+                </div>
+                <p className="mt-3 text-sm leading-relaxed text-stone-500">{f.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* 4) CARA PESAN */}
       <section className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
