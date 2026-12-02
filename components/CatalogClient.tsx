@@ -66,8 +66,8 @@ export default function CatalogClient({
             <img src={t.thumbnail} alt={t.name} className="h-48 w-full object-cover" loading="lazy" />
             <div className="p-5">
               <h3 className="font-display text-xl">{t.name}</h3>
-              <p className="mt-1 line-clamp-2 text-sm text-stone-500">{t.description}</p>
-              <div className="mt-4 flex gap-2">
+              <p className="mt-1 line-clamp-3 text-sm text-stone-500">{t.description}</p>
+              <div className="mt-4 grid grid-cols-2 gap-2">
                 <DraftButton templateId={t.id} wide />
                 <Link href={`/templates/${t.slug}`} className="flex-1 rounded-full border border-ink px-4 py-2 text-center text-sm font-medium hover:bg-stone-50 hover:border-gold hover:text-gold active:border-gold active:text-gold">
                   Preview
