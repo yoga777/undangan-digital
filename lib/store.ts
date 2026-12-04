@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import { neon } from "@neondatabase/serverless";
 import { hashPassword } from "./password";
 import { slugify } from "./format";
 import type { DB, Invitation, InvitationContent, InvitationGuest } from "./types";
@@ -7,21 +8,37 @@ import type { DB, Invitation, InvitationContent, InvitationGuest } from "./types
 export { formatRupiah, formatDateID, slugify } from "./format";
 
 // ---------------------------------------------------------------------------
-// Data layer — dua backend, dipilih otomatis dari env:
+// Data layer — tiga backend, dipilih otomatis dari env (urutan prioritas):
 //
-// 1. MODE SUPABASE (produksi): bila NEXT_PUBLIC_SUPABASE_URL dan
+// 1. MODE NEON (produksi, prioritas): bila DATABASE_URL (atau
+//    NEON_DATABASE_URL / POSTGRES_URL dari integrasi Vercel-Neon) terisi,
+//    seluruh DB disimpan sebagai SATU baris JSONB pada tabel app_state
+//    (id = 1) dan diakses lewat koneksi Postgres langsung
+//    (@neondatabase/serverless). Tabel dibuat otomatis bila belum ada.
+//    Alasan pindah dari Supabase: project Supabase Free bisa di-pause setelah
+//    ±7 hari sepi (harus di-Resume manual dari dashboard), sedangkan Neon
+//    hanya scale-to-zero dan bangun sendiri pada query berikutnya.
+//    IMPOR SATU KALI: bila baris Neon masih kosong dan Supabase
+//    terkonfigurasi, state dibaca dari Supabase lalu disalin ke Neon
+//    (insert-if-absent — tidak pernah menimpa baris Neon yang sudah berisi),
+//    supaya data produksi ikut pindah, bukan mulai dari seed.
+//
+// 2. MODE SUPABASE (fallback): bila NEXT_PUBLIC_SUPABASE_URL dan
 //    SUPABASE_SERVICE_ROLE_KEY terisi, seluruh DB disimpan sebagai SATU
 //    baris JSONB pada tabel public.app_state (id = 1) dan diakses lewat
 //    REST PostgREST. Ini perbaikan permanen untuk bug "data hilang antar
 //    request" di Vercel: filesystem serverless bersifat per-instance,
-//    sedangkan Supabase terpusat — draft, RSVP, check-in, dsb. yang ditulis
-//    satu request terbaca konsisten oleh request berikutnya.
+//    sedangkan backend terpusat terbaca konsisten antar-request.
 //    Catatan: konkurensi bersifat last-write-wins (satu dokumen JSON).
 //
-// 2. MODE FILE (demo/lokal): tanpa env Supabase, data disimpan di file JSON
+// 3. MODE FILE (demo/lokal): tanpa env database, data disimpan di file JSON
 //    lokal (app/data/db.json; di Vercel disalin ke /tmp) seperti sebelumnya.
-//    Di Vercel mode ini TIDAK persisten antar-instance — isi env Supabase
+//    Di Vercel mode ini TIDAK persisten antar-instance — isi env database
 //    untuk pemakaian nyata.
+//
+// ANTI SPLIT-BRAIN: backend yang terpilih tapi GAGAL diakses selalu
+// melempar error — tidak pernah diam-diam jatuh ke backend lain di tengah
+// jalan, agar data tidak terbelah dua.
 //
 // readDB/writeDB (async) adalah satu-satunya titik integrasi pemanggil.
 // ---------------------------------------------------------------------------
@@ -68,6 +85,120 @@ function resolveDbFile(): string {
 declare global {
   // eslint-disable-next-line no-var
   var __weddingDB: DB | undefined;
+}
+
+// --- Backend Neon (Postgres langsung) ---------------------------------------
+
+const DATABASE_URL =
+  process.env.DATABASE_URL || process.env.NEON_DATABASE_URL || process.env.POSTGRES_URL || "";
+
+function useNeon(): boolean {
+  return Boolean(DATABASE_URL);
+}
+
+function neonSql() {
+  return neon(DATABASE_URL);
+}
+
+// Pembuatan tabel dijanjikan sekali per proses (pola yang sama seperti
+// TimelineIT). Kegagalan di sini menjalar sebagai error ke pemanggil —
+// tidak pernah memicu fallback diam-diam ke backend lain.
+let neonTableReady: Promise<void> | null = null;
+async function neonEnsureTable(): Promise<void> {
+  if (!neonTableReady) {
+    neonTableReady = (async () => {
+      await neonSql().query(
+        "create table if not exists app_state (id int primary key, state jsonb not null default '{}'::jsonb, updated_at timestamptz not null default now())"
+      );
+    })();
+  }
+  await neonTableReady;
+}
+
+// Baca baris state mentah dari Neon; null bila barisnya belum ada.
+async function neonLoadRaw(): Promise<DB | null> {
+  await neonEnsureTable();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const rows: any = await neonSql().query("select state from app_state where id = 1");
+  if (!rows || rows.length === 0) return null;
+  const s = rows[0].state as unknown;
+  if (s == null) return null;
+  return (typeof s === "string" ? JSON.parse(s) : s) as DB;
+}
+
+async function writeDBToNeon(db: DB): Promise<void> {
+  try {
+    await neonEnsureTable();
+    await neonSql().query(
+      "insert into app_state (id, state, updated_at) values (1, $1::jsonb, now()) on conflict (id) do update set state = excluded.state, updated_at = now()",
+      [JSON.stringify(db)]
+    );
+  } catch (e) {
+    throw new Error(
+      `Gagal menulis state aplikasi ke Neon: ${e instanceof Error ? e.message : String(e)}`
+    );
+  }
+}
+
+// Khusus impor satu kali: insert HANYA bila baris belum ada — baris Neon
+// yang sudah berisi data tidak akan pernah ditimpa oleh impor.
+async function neonInsertIfAbsent(db: DB): Promise<void> {
+  await neonEnsureTable();
+  await neonSql().query(
+    "insert into app_state (id, state, updated_at) values (1, $1::jsonb, now()) on conflict (id) do nothing",
+    [JSON.stringify(db)]
+  );
+}
+
+// Impor satu kali dijanjikan sekali per proses agar request pertama yang
+// bersamaan tidak membaca Supabase berkali-kali.
+let neonImportPromise: Promise<DB> | null = null;
+
+async function readDBFromNeon(): Promise<DB> {
+  let raw: DB | null;
+  try {
+    raw = await neonLoadRaw();
+  } catch (e) {
+    // Anti split-brain: Neon terkonfigurasi tapi gagal dibaca → lempar,
+    // JANGAN diam-diam jatuh ke Supabase/file.
+    throw new Error(
+      `Gagal membaca state aplikasi dari Neon: ${e instanceof Error ? e.message : String(e)}`
+    );
+  }
+  if (raw) {
+    const db = normalizeDB(raw);
+    globalThis.__weddingDB = db;
+    return db;
+  }
+  // Baris Neon masih kosong → impor satu kali dari Supabase (bila
+  // terkonfigurasi) agar data produksi ikut pindah; bila tidak, seed.
+  if (!neonImportPromise) {
+    neonImportPromise = (async () => {
+      let db: DB;
+      if (useSupabase()) {
+        // readDBFromSupabase melempar bila Supabase gagal — impor data yang
+        // tidak terbaca tidak boleh dipaksakan.
+        db = await readDBFromSupabase();
+        console.log(
+          "[store] Neon masih kosong — state aplikasi diimpor satu kali dari Supabase ke Neon."
+        );
+      } else {
+        db = normalizeDB(seedDB());
+        console.log(
+          "[store] Neon masih kosong dan Supabase tidak terkonfigurasi — Neon diinisialisasi dari seed bawaan."
+        );
+      }
+      await neonInsertIfAbsent(db);
+      globalThis.__weddingDB = db;
+      return db;
+    })();
+    // Kegagalan impor tidak mengunci proses selamanya: request yang sedang
+    // berjalan tetap menerima error, request berikutnya boleh mencoba lagi.
+    neonImportPromise.catch(() => {
+      neonImportPromise = null;
+    });
+  }
+  return neonImportPromise;
 }
 
 // --- Backend Supabase (REST PostgREST) --------------------------------------
@@ -641,6 +772,7 @@ function normalizeDB(parsed: DB): DB {
 }
 
 export async function readDB(): Promise<DB> {
+  if (useNeon()) return readDBFromNeon();
   if (useSupabase()) return readDBFromSupabase();
   // Mode file: perilaku persis seperti sebelumnya (cache per-proses + file).
   if (globalThis.__weddingDB) return globalThis.__weddingDB;
@@ -663,6 +795,10 @@ export async function readDB(): Promise<DB> {
 
 export async function writeDB(db: DB): Promise<void> {
   globalThis.__weddingDB = db;
+  if (useNeon()) {
+    await writeDBToNeon(db);
+    return;
+  }
   if (useSupabase()) {
     await writeDBToSupabase(db);
     return;
