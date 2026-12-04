@@ -35,7 +35,7 @@ export default async function GuestPage({
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10">
+    <div className="mx-auto max-w-5xl">
       <Link href="/dashboard" className="text-sm text-stone-500 hover:text-ink">← Kembali ke Dashboard</Link>
       <h1 className="mt-3 font-display text-3xl">Tamu & Check-in</h1>
       <p className="mt-1 text-sm text-stone-500">

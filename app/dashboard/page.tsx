@@ -41,7 +41,7 @@ export default async function DashboardPage() {
   const expired = myInvitations.filter((i) => effectiveStatus(i) === "expired").length;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
+    <div>
       <h1 className="font-display text-3xl">Halo, {user.name}</h1>
       <p className="mt-1 text-stone-500">Kelola undangan dan transaksi Anda.</p>
 
@@ -58,7 +58,7 @@ export default async function DashboardPage() {
         ))}
       </div>
 
-      <div className="mt-10 flex items-center justify-between">
+      <div id="undangan-saya" className="mt-10 flex scroll-mt-24 items-center justify-between">
         <h2 className="font-display text-2xl">Undangan Saya</h2>
         <Link href="/#katalog" className="rounded-full bg-gold px-4 py-2 text-sm font-semibold text-white hover:opacity-90">
           + Buat Undangan Baru
@@ -183,7 +183,7 @@ export default async function DashboardPage() {
         })}
       </div>
 
-      <h2 className="mt-12 font-display text-2xl">Riwayat Transaksi</h2>
+      <h2 id="transaksi" className="mt-12 scroll-mt-24 font-display text-2xl">Riwayat Transaksi</h2>
       <div className="mt-4 overflow-x-auto rounded-2xl border border-stone-200 bg-white">
         <table className="w-full min-w-[560px] text-left text-sm">
           <thead className="border-b border-stone-100 bg-stone-50 text-xs uppercase tracking-wide text-stone-500">
