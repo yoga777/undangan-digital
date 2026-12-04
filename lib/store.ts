@@ -89,8 +89,47 @@ declare global {
 
 // --- Backend Neon (Postgres langsung) ---------------------------------------
 
-const DATABASE_URL =
-  process.env.DATABASE_URL || process.env.NEON_DATABASE_URL || process.env.POSTGRES_URL || "";
+// Integrasi Vercel–Neon membuat env TERKUNCI dengan nama BERPREFIKS
+// (mis. UNDANGANKITA_DATABASE_URL dan UNDANGANKITA_DATABASE_URL_UNPOOLED)
+// yang tidak bisa diganti nama — jadi selain nama polos, pindai juga env
+// berakhiran _DATABASE_URL. Urutan kandidat: DATABASE_URL →
+// *_DATABASE_URL (bukan *_DATABASE_URL_UNPOOLED, terurut nama) →
+// NEON_DATABASE_URL → POSTGRES_URL. Dari kandidat itu dipilih yang
+// pertama yang host-nya BUKAN supabase.com: integrasi Supabase lama
+// meninggalkan POSTGRES_URL berisi string pooler Supabase, dan string itu
+// tidak boleh terbaca sebagai URL Neon (driver Neon gagal total:
+// "fetch failed / ENOTFOUND api.pooler.supabase.com"). Nilai yang tidak
+// ter-parse sebagai URL dianggap bukan Supabase; bila semua kandidat
+// ber-host Supabase, kandidat pertama dipakai apa adanya.
+function resolveNeonUrl(): string {
+  const env = process.env;
+  const prefixed = Object.keys(env)
+    .filter(
+      (k) =>
+        k.endsWith("_DATABASE_URL") &&
+        !k.endsWith("_DATABASE_URL_UNPOOLED") &&
+        k !== "DATABASE_URL" &&
+        k !== "NEON_DATABASE_URL"
+    )
+    .sort();
+  const candidates = [
+    env.DATABASE_URL,
+    ...prefixed.map((k) => env[k]),
+    env.NEON_DATABASE_URL,
+    env.POSTGRES_URL,
+  ].filter((v): v is string => Boolean(v && v.trim()));
+  if (candidates.length === 0) return "";
+  const isSupabaseHost = (raw: string): boolean => {
+    try {
+      return new URL(raw).hostname.includes("supabase.com");
+    } catch {
+      return false;
+    }
+  };
+  return candidates.find((c) => !isSupabaseHost(c)) ?? candidates[0];
+}
+
+const DATABASE_URL = resolveNeonUrl();
 
 function useNeon(): boolean {
   return Boolean(DATABASE_URL);
