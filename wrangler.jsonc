@@ -1,1 +1,21 @@
-{"$schema":"node_modules/wrangler/config-schema.json","assets":{"binding":"ASSETS","directory":".open-next/assets"},"compatibility_date":"2025-09-15","compatibility_flags":["nodejs_compat"],"main":".open-next/worker.js","name":"undangan-digital"}
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "undangan-digital",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2025-09-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "binding": "ASSETS",
+    "directory": ".open-next/assets"
+  },
+  // Variabel non-rahasia dideklarasikan di sini agar TIDAK hilang setiap
+  // deploy (variabel plain yang hanya diisi lewat dashboard tertimpa oleh
+  // wrangler deploy). PAYMENT_MODE=qris = QRIS manual selama Midtrans
+  // belum disetujui. Nilai rahasia (DATABASE_URL, SESSION_SECRET) tetap
+  // sebagai Secret di dashboard — jangan tulis di file ini.
+  "vars": {
+    "PAYMENT_MODE": "qris"
+  },
+  // Pertahankan variabel plain lain yang diisi lewat dashboard saat deploy.
+  "keep_vars": true
+}
