@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import CatalogClient from "@/components/CatalogClient";
 import { formatRupiah, readDB } from "@/lib/store";
-import { isMidtransConfigured } from "@/lib/midtrans";
+import { paymentMode } from "@/lib/paymentMode";
 
 export const dynamic = "force-dynamic";
 
@@ -132,6 +132,24 @@ const FAQS = [
 ];
 
 export default async function HomePage() {
+  // Mode pembayaran aktif menentukan banner demo & jawaban FAQ pembayaran.
+  // JANGAN pakai isMidtransConfigured() di sini: di mode QRIS manual kunci
+  // Midtrans memang kosong, tapi pembayaran sungguhan berjalan — banner
+  // "Mode DEMO" tidak boleh tampil.
+  const mode = paymentMode();
+  const faqs = FAQS.map((f) =>
+    f.q === "Bagaimana cara bayarnya?"
+      ? {
+          ...f,
+          a:
+            mode === "qris"
+              ? "Lewat QRIS: pindai kode QR di halaman pembayaran, transfer nominal persis yang tampil, lalu unggah bukti pembayaran. Admin memverifikasi dan mengaktifkan undanganmu setelah pembayaran terkonfirmasi."
+              : mode === "midtrans"
+                ? "Lewat payment gateway Midtrans: QRIS, virtual account bank, dan e-wallet. Aktivasi terjadi otomatis setelah pembayaran terkonfirmasi melalui webhook — tidak perlu konfirmasi manual."
+                : "Lewat payment gateway Midtrans: QRIS, virtual account bank, dan e-wallet. Aktivasi terjadi otomatis setelah pembayaran terkonfirmasi melalui webhook — tidak perlu konfirmasi manual. (Selama kunci Midtrans belum dipasang, situs berjalan dalam mode demo dengan pembayaran simulasi berlabel jelas.)",
+        }
+      : f
+  );
   const db = await readDB();
   const templates = db.templates.filter((t) => t.status === "published");
   const packages = db.packages.filter((p) => p.status === "active");
@@ -172,7 +190,7 @@ export default async function HomePage() {
               Lihat Contoh Undangan
             </Link>
           </div>
-          {!isMidtransConfigured() && (
+          {mode === "demo" && (
             <p className="mx-auto mt-6 max-w-lg rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-xs text-amber-800">
               Mode DEMO aktif: pembayaran disimulasikan (label SANDBOX-SIMULASI) karena kunci
               Midtrans belum diatur. Akun demo — user@demo.id / user123 · admin@demo.id / admin123
@@ -331,7 +349,7 @@ export default async function HomePage() {
       <section id="faq" className="mx-auto max-w-3xl scroll-mt-20 px-4 py-10 sm:py-14">
         <h2 className="text-center font-display text-3xl">Sering Ditanyakan</h2>
         <div className="mt-8 space-y-3">
-          {FAQS.map((f) => (
+          {faqs.map((f) => (
             <details key={f.q} className="group rounded-2xl border border-stone-200 bg-white px-5 py-4">
               <summary className="cursor-pointer list-none font-medium">
                 {f.q}
