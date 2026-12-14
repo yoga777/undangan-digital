@@ -189,11 +189,6 @@ export default function AuthForm({ mode, next }: { mode: "login" | "register"; n
           <>Belum punya akun? <Link href={`/register${nextQuery}`} className="font-medium text-gold">Daftar</Link></>
         )}
       </p>
-      {mode === "login" && (
-        <div className="rounded-lg bg-stone-50 px-3 py-2 text-xs text-stone-500">
-          Akun demo — User: user@demo.id / user123 · Admin: admin@demo.id / admin123
-        </div>
-      )}
     </form>
   );
 }
